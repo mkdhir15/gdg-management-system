@@ -5,7 +5,9 @@ import {
   GDG_MENTORS,
   GDG_MENTEES,
   GDG_LEAD,
+  GDG_LEADS,
   GDG_ADMIN,
+  GDG_ADMINS,
   ALL_GDG_USERS,
   GDG_PROJECTS,
   GDG_TASKS,
@@ -14,6 +16,11 @@ import {
   GDG_ANNOUNCEMENTS,
   GDG_COMPLAINTS,
   GDG_TOPICS,
+  GDG_MEETINGS,
+  ACTIVE_PORTAL_MEMBERS,
+  activePortalMembers,
+  activeUsers,
+  adminComplaints,
   getSystemStatistics,
   ALL_ACCOUNTS_MAP,
   CURRENT_USER_PROFILES,
@@ -25,7 +32,9 @@ export {
   GDG_MENTORS,
   GDG_MENTEES,
   GDG_LEAD,
+  GDG_LEADS,
   GDG_ADMIN,
+  GDG_ADMINS,
   ALL_GDG_USERS,
   GDG_PROJECTS,
   GDG_TASKS,
@@ -34,6 +43,11 @@ export {
   GDG_ANNOUNCEMENTS,
   GDG_COMPLAINTS,
   GDG_TOPICS,
+  GDG_MEETINGS,
+  ACTIVE_PORTAL_MEMBERS,
+  activePortalMembers,
+  activeUsers,
+  adminComplaints,
   getSystemStatistics,
   ALL_ACCOUNTS_MAP,
   CURRENT_USER_PROFILES,
@@ -48,6 +62,7 @@ export const MOCK_ANNOUNCEMENTS = GDG_ANNOUNCEMENTS;
 export const MOCK_COMPLAINTS = GDG_COMPLAINTS;
 export const MOCK_SUBMISSIONS = GDG_SUBMISSIONS;
 export const MOCK_TOPICS = GDG_TOPICS;
+export const MOCK_MEETINGS = GDG_MEETINGS;
 
 // Dynamically calculated overview statistics from centralized data
 export const MOCK_OVERVIEW_STATS = {

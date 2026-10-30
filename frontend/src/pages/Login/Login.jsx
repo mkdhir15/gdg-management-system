@@ -11,9 +11,19 @@ import {
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
+  ChevronDown,
+  ChevronRight,
+  Terminal,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { MOCK_ROLES, ALL_ACCOUNTS_MAP, GDG_ADMIN } from '../../services/mockData';
+import {
+  DEV_USERS_LIST,
+  DEV_USERS_MAP,
+  DEV_USERS_BY_EMAIL,
+  DEV_ADMIN,
+} from '../../data/devUsers';
+import { ProfileAvatar } from '../../components/common/ProfileAvatar';
 import gdgLogo from '../../assets/gdgmmdu-logo.jpg';
 import loginLogo from '../../assets/login-logo.jpg';
 import { SocialButton, InputGroup } from '../../App';
@@ -21,10 +31,11 @@ import { Chrome, Github } from '../../components/common/Icons';
 
 export const Login = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, loginAsDevUser } = useAuth();
 
   // Primary toggle state: 'login' | 'signup'
   const [activeTab, setActiveTab] = useState('login');
+  const [devPanelOpen, setDevPanelOpen] = useState(true);
 
   // Password visibility toggle
   const [showPassword, setShowPassword] = useState(false);
@@ -87,7 +98,8 @@ export const Login = () => {
 
     try {
       const lowerEmail = loginEmail.trim().toLowerCase();
-      const matchingAccount = Object.values(ALL_ACCOUNTS_MAP).find(
+      const devMatch = import.meta.env.DEV ? DEV_USERS_BY_EMAIL[lowerEmail] : null;
+      const matchingAccount = devMatch || Object.values(ALL_ACCOUNTS_MAP).find(
         (acc) => acc?.email?.toLowerCase() === lowerEmail
       );
 
@@ -126,6 +138,26 @@ export const Login = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // Development-Only Preview Handler (Quick 1-Click Role Inspector)
+  const handleDevPreview = (roleKey) => {
+    if (!import.meta.env.DEV) return;
+    const targetAccount = DEV_USERS_MAP[roleKey] || DEV_ADMIN;
+    loginAsDevUser(roleKey);
+    setStatusFeedback({
+      type: 'success',
+      message: `Entering ${targetAccount.name} (${targetAccount.role}) preview dashboard...`,
+    });
+    const roleRoutes = {
+      [MOCK_ROLES.ADMIN]: '/admin/dashboard',
+      [MOCK_ROLES.LEAD]: '/lead/dashboard',
+      [MOCK_ROLES.MENTOR]: '/mentor/dashboard',
+      [MOCK_ROLES.MENTEE]: '/mentee/dashboard',
+    };
+    setTimeout(() => {
+      navigate(roleRoutes[targetAccount.role] || '/admin/dashboard');
+    }, 400);
   };
 
   // Sign Up Submit Handler (New volunteer/member - treated as PENDING)
@@ -456,16 +488,17 @@ export const Login = () => {
                   )}
                 </button>
 
-                {/* Bottom Toggle Note */}
+                {/* Admin Access Notice (Change B) */}
                 <div className="text-center text-xs text-zinc-400 pt-2">
-                  <span>New to GDG MMDU? </span>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange('signup')}
-                    className="text-[#4285F4] hover:text-blue-400 font-semibold underline underline-offset-4 cursor-pointer"
-                  >
-                    Create an account
-                  </button>
+                  <p>
+                    Accounts are created by the GDGoC admin team. Need access?{' '}
+                    <a
+                      href="mailto:mmdu.dsc@gmail.com"
+                      className="text-[#4285F4] hover:text-blue-400 font-semibold underline underline-offset-4 cursor-pointer"
+                    >
+                      Contact the team
+                    </a>
+                  </p>
                 </div>
               </motion.form>
             ) : (
@@ -575,6 +608,74 @@ export const Login = () => {
               </motion.form>
             )}
           </AnimatePresence>
+
+          {/* Development-Only Role Preview Panel */}
+          {import.meta.env.DEV && (
+            <div className="pt-6 border-t border-white/10 mt-6 text-left">
+              <div className="rounded-xl border border-white/10 bg-[#121417] p-3.5 sm:p-4 space-y-3 shadow-xs">
+                {/* Header with status label and collapse toggle */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+                    <Terminal className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    <span>Developer tools</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-zinc-400 border border-white/10">
+                      Local preview only
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setDevPanelOpen(!devPanelOpen)}
+                    aria-expanded={devPanelOpen}
+                    aria-controls="dev-preview-grid"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-white px-2 py-1 rounded-md hover:bg-white/5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4285F4]"
+                  >
+                    <span>{devPanelOpen ? 'Hide' : 'Show'}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        devPanelOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {devPanelOpen && (
+                  <div id="dev-preview-grid" className="space-y-2.5 pt-0.5">
+                    <p className="text-[11px] text-zinc-400 leading-relaxed">
+                      Select a test role to inspect its dashboard view directly:
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {DEV_USERS_LIST.map((u) => (
+                        <button
+                          key={u.role}
+                          type="button"
+                          onClick={() => handleDevPreview(u.role)}
+                          className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg bg-black/40 hover:bg-black/70 border border-white/5 hover:border-white/15 text-left transition-all active:scale-[0.98] cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4]"
+                        >
+                          <ProfileAvatar
+                            src={u.profileImage}
+                            name={u.name}
+                            size="xs"
+                            className="rounded-full shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-semibold text-white group-hover:text-[#4285F4] truncate transition-colors">
+                              {u.role}
+                            </div>
+                            <div className="text-[10px] text-zinc-400 truncate">
+                              {u.domain ? u.domain : u.name}
+                            </div>
+                          </div>
+                          <ChevronRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>

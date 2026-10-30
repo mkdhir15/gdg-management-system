@@ -1,5 +1,3 @@
-import React from 'react';
-
 export const Github = ({ className = 'w-4 h-4', ...props }) => (
   <svg
     className={className}
@@ -44,3 +42,107 @@ export const Google = ({ className = 'w-4 h-4', ...props }) => (
 );
 
 export const Chrome = Google;
+
+/**
+ * Official X (formerly Twitter) Brand Mark
+ */
+export const TwitterX = ({ className = 'w-4 h-4', ...props }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    {...props}
+  >
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
+/**
+ * Official YouTube Brand Mark
+ */
+export const YouTube = ({ className = 'w-4 h-4', ...props }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    {...props}
+  >
+    <path
+      fill="#FF0000"
+      d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"
+    />
+    <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+  </svg>
+);
+
+/**
+ * Official Instagram Brand Mark
+ */
+export const Instagram = ({ className = 'w-4 h-4', ...props }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    {...props}
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
+/**
+ * Official LinkedIn Brand Mark
+ */
+export const LinkedIn = ({ className = 'w-4 h-4', ...props }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    {...props}
+  >
+    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v7.6h2.79v-7.6H6.46M7.86 6.5a1.63 1.63 0 0 0-1.63 1.62c0 .9.73 1.63 1.63 1.63.9 0 1.63-.73 1.63-1.63A1.63 1.63 0 0 0 7.86 6.5z" />
+  </svg>
+);
+
+/**
+ * Official Google Meet Quad-Color Icon
+ */
+export const GoogleMeet = ({ className = 'w-4 h-4', ...props }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+    {...props}
+  >
+    <path
+      fill="#00832d"
+      d="M3.75 3h10.5c.414 0 .75.336.75.75v16.5a.75.75 0 0 1-.75.75H3.75a.75.75 0 0 1-.75-.75V3.75c0-.414.336-.75.75-.75z"
+    />
+    <path
+      fill="#0066da"
+      d="M14.25 3h-3.5v18h3.5c.414 0 .75-.336.75-.75V3.75c0-.414-.336-.75-.75-.75z"
+    />
+    <path
+      fill="#e53935"
+      d="M17.5 8.25l4.35-3.263a.75.75 0 0 1 1.15.6v12.826a.75.75 0 0 1-1.15.6L17.5 15.75V8.25z"
+    />
+    <path
+      fill="#ffba00"
+      d="M14.25 15.75h-3.5v5.25h3.5c.414 0 .75-.336.75-.75v-3.75a.75.75 0 0 0-.75-.75z"
+    />
+    <path
+      fill="#00ac47"
+      d="M14.25 3h-3.5v5.25h3.5a.75.75 0 0 0 .75-.75V3.75c0-.414-.336-.75-.75-.75z"
+    />
+  </svg>
+);

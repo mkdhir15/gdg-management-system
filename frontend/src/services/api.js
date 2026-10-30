@@ -13,6 +13,8 @@ import {
   GDG_DOMAINS,
   GDG_MENTORS,
   GDG_MENTEES,
+  GDG_LEAD,
+  GDG_LEADS,
   ALL_GDG_USERS,
   GDG_PROJECTS,
   GDG_TASKS,
@@ -21,10 +23,13 @@ import {
   GDG_COMPLAINTS,
   GDG_SUBMISSIONS,
   GDG_TOPICS,
+  GDG_MEETINGS,
+  ACTIVE_PORTAL_MEMBERS,
   getSystemStatistics,
   ALL_ACCOUNTS_MAP,
   CURRENT_USER_PROFILES,
 } from './mockData';
+import { isValidGoogleMeetUrl, normalizeGoogleMeetUrl } from '../utils/meetUtils';
 import {
   DEV_USERS_LIST,
   DEV_USERS_MAP,
@@ -36,9 +41,11 @@ const SIMULATE_DELAY_MS = 60;
 
 const delay = (ms = SIMULATE_DELAY_MS) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// ============================================================================
-// AUTHENTICATION SERVICES (TODO: Connect to Django /api/v1/auth/login/)
-// ============================================================================
+// In-memory session tracking (Strict adherence to rule: Never store tokens or user data in localStorage/sessionStorage)
+let inMemorySession = {
+  token: null,
+  user: null,
+};
 
 export const authService = {
   /**
@@ -84,17 +91,16 @@ export const authService = {
       matchedUser = import.meta.env.DEV ? DEV_ADMIN : CURRENT_USER_PROFILES.ADMIN;
     }
 
-    // Store in localStorage for session persistence across page refreshes
-    const authSession = {
-      token: 'mock-jwt-token-' + Date.now(),
+    // In-memory session only (Never store tokens or user data in localStorage/sessionStorage)
+    inMemorySession = {
+      token: 'session-' + Date.now(),
       user: matchedUser,
     };
-    localStorage.setItem('gdg_auth_session', JSON.stringify(authSession));
 
     return {
       success: true,
       user: matchedUser,
-      token: authSession.token,
+      token: inMemorySession.token,
     };
   },
 
@@ -103,17 +109,7 @@ export const authService = {
    * Future DRF endpoint: GET /api/v1/auth/me/
    */
   getCurrentUser() {
-    const raw = localStorage.getItem('gdg_auth_session');
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed?.user) return parsed.user;
-      } catch (err) {
-        console.error('Failed to parse auth session', err);
-      }
-    }
-    // Default fallback in development vs production
-    return import.meta.env.DEV ? DEV_ADMIN : CURRENT_USER_PROFILES.ADMIN;
+    return inMemorySession.user || (import.meta.env.DEV ? DEV_ADMIN : null);
   },
 
   /**
@@ -123,11 +119,10 @@ export const authService = {
     if (!import.meta.env.DEV) return null;
     const roleKey = (roleOrKey || '').toUpperCase();
     const user = DEV_USERS_MAP[roleKey] || DEV_ADMIN;
-    const authSession = {
-      token: 'dev-preview-token-' + Date.now(),
+    inMemorySession = {
+      token: 'dev-session-' + Date.now(),
       user,
     };
-    localStorage.setItem('gdg_auth_session', JSON.stringify(authSession));
     return user;
   },
 
@@ -137,11 +132,10 @@ export const authService = {
   switchAccount(accountKeyOrId) {
     const key = (accountKeyOrId || '').toLowerCase();
     const profile = ALL_ACCOUNTS_MAP[key] || (import.meta.env.DEV ? DEV_ADMIN : CURRENT_USER_PROFILES.ADMIN);
-    const authSession = {
-      token: 'mock-jwt-token-' + Date.now(),
+    inMemorySession = {
+      token: 'session-' + Date.now(),
       user: profile,
     };
-    localStorage.setItem('gdg_auth_session', JSON.stringify(authSession));
     return profile;
   },
 
@@ -155,11 +149,10 @@ export const authService = {
     } else {
       profile = CURRENT_USER_PROFILES[role] || CURRENT_USER_PROFILES.ADMIN;
     }
-    const authSession = {
-      token: 'mock-jwt-token-' + Date.now(),
+    inMemorySession = {
+      token: 'session-' + Date.now(),
       user: profile,
     };
-    localStorage.setItem('gdg_auth_session', JSON.stringify(authSession));
     return profile;
   },
 
@@ -168,23 +161,16 @@ export const authService = {
    * Future DRF endpoint: PATCH /api/v1/users/me/
    */
   updateProfileImage(imageUrl) {
-    const raw = localStorage.getItem('gdg_auth_session');
-    let updatedUser = null;
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed?.user) {
-          parsed.user.profileImage = imageUrl;
-          parsed.user.avatar = imageUrl;
-          parsed.user.profile_image = imageUrl;
-          localStorage.setItem('gdg_auth_session', JSON.stringify(parsed));
-          updatedUser = parsed.user;
-        }
-      } catch (err) {
-        console.error('Failed to update profile image in session', err);
-      }
+    if (inMemorySession.user) {
+      inMemorySession.user = {
+        ...inMemorySession.user,
+        profileImage: imageUrl,
+        avatar: imageUrl,
+        profile_image: imageUrl,
+      };
+      return inMemorySession.user;
     }
-    return updatedUser;
+    return null;
   },
 
   /**
@@ -192,7 +178,10 @@ export const authService = {
    */
   async logout() {
     await delay();
-    localStorage.removeItem('gdg_auth_session');
+    inMemorySession = {
+      token: null,
+      user: null,
+    };
     return { success: true };
   },
 };
@@ -220,6 +209,11 @@ export const dashboardService = {
   async getDomains() {
     await delay();
     return [...GDG_DOMAINS];
+  },
+
+  async getActivePortalMembers() {
+    await delay();
+    return [...ACTIVE_PORTAL_MEMBERS];
   },
 };
 
@@ -258,8 +252,16 @@ export const userService = {
     await delay();
     let list = [...GDG_MENTEES];
     if (filters.mentorId) {
+      const mentor = GDG_MENTORS.find((m) => m.id === filters.mentorId);
       if (filters.mentorId === 'dev-mentor') {
         list = list.filter((m) => m.mentorId === 'mentor-harsh' || m.domain === 'Web Development');
+      } else if (mentor) {
+        list = list.filter(
+          (m) =>
+            m.mentorId === filters.mentorId ||
+            (m.mentorIds && m.mentorIds.includes(filters.mentorId)) ||
+            m.domain === mentor.domain
+        );
       } else {
         list = list.filter((m) => m.mentorId === filters.mentorId);
       }
@@ -272,7 +274,7 @@ export const userService = {
 
   async getLeads() {
     await delay();
-    return [GDG_LEAD];
+    return [...GDG_LEADS];
   },
 
   async getMentorById(mentorId) {
@@ -372,6 +374,71 @@ export const eventService = {
     await delay();
     return [...GDG_EVENTS];
   },
+
+  async createEvent(eventData, role) {
+    await delay();
+    if (role !== 'ADMIN' && role !== 'LEAD') {
+      return {
+        success: false,
+        error: 'Unauthorized: Only Admins and Leads have permission to create chapter events.',
+      };
+    }
+    const newEvent = {
+      id: `evt-${Date.now()}`,
+      title: eventData.title?.trim() || 'Untitled Event',
+      description: eventData.description?.trim() || '',
+      type: eventData.type || 'Workshop',
+      date: eventData.date || new Date().toISOString().split('T')[0],
+      time: eventData.time || '14:00',
+      location: eventData.location?.trim() || 'MMDU Campus',
+      mode: eventData.mode || 'In-Person',
+      speaker: eventData.speaker || 'Chapter Lead / Mentors',
+      rsvpCount: 0,
+      capacity: Number(eventData.capacity) || 150,
+      status: 'Upcoming',
+      tags: eventData.tags || ['GDG', 'Campus'],
+      createdByRole: role,
+      ...eventData,
+    };
+    GDG_EVENTS.unshift(newEvent);
+    return { success: true, event: newEvent };
+  },
+
+  async updateEvent(eventId, updateData, role) {
+    await delay();
+    if (role !== 'ADMIN' && role !== 'LEAD') {
+      return {
+        success: false,
+        error: 'Unauthorized: Only Admins and Leads have permission to edit chapter events.',
+      };
+    }
+    const index = GDG_EVENTS.findIndex((e) => e.id === eventId);
+    if (index === -1) {
+      return { success: false, error: 'Event not found in chapter registry.' };
+    }
+    const updated = {
+      ...GDG_EVENTS[index],
+      ...updateData,
+    };
+    GDG_EVENTS[index] = updated;
+    return { success: true, event: updated };
+  },
+
+  async deleteEvent(eventId, role) {
+    await delay();
+    if (role !== 'ADMIN' && role !== 'LEAD') {
+      return {
+        success: false,
+        error: 'Unauthorized: Only Admins and Leads have permission to delete chapter events.',
+      };
+    }
+    const index = GDG_EVENTS.findIndex((e) => e.id === eventId);
+    if (index === -1) {
+      return { success: false, error: 'Event not found in chapter registry.' };
+    }
+    const [deleted] = GDG_EVENTS.splice(index, 1);
+    return { success: true, event: deleted };
+  },
 };
 
 // ============================================================================
@@ -383,6 +450,74 @@ export const announcementService = {
     await delay();
     return [...GDG_ANNOUNCEMENTS];
   },
+
+  async createAnnouncement(announcementData, role) {
+    await delay();
+    if (role !== 'ADMIN' && role !== 'LEAD') {
+      return {
+        success: false,
+        error: 'Unauthorized: Only Admins and Leads have permission to publish notices.',
+      };
+    }
+    const newAnnouncement = {
+      id: `ann-${Date.now()}`,
+      title: announcementData.title?.trim() || 'Notice',
+      content: announcementData.content?.trim() || '',
+      category: announcementData.category || 'General Notice',
+      priority: announcementData.priority || 'Normal',
+      badge:
+        announcementData.priority === 'Urgent' || announcementData.priority === 'Important'
+          ? 'Important'
+          : announcementData.category === 'Resources'
+          ? 'Resources'
+          : 'General',
+      author: announcementData.author || (role === 'ADMIN' ? 'Chapter Admin' : 'Chapter Lead'),
+      role: role === 'ADMIN' ? 'GDG Admin' : 'GDG Lead',
+      date: new Date().toISOString().split('T')[0],
+      pinned: Boolean(announcementData.pinned),
+      audience: announcementData.audience || 'All Members',
+      createdByRole: role,
+      ...announcementData,
+    };
+    GDG_ANNOUNCEMENTS.unshift(newAnnouncement);
+    return { success: true, announcement: newAnnouncement };
+  },
+
+  async updateAnnouncement(announcementId, updateData, role) {
+    await delay();
+    if (role !== 'ADMIN' && role !== 'LEAD') {
+      return {
+        success: false,
+        error: 'Unauthorized: Only Admins and Leads have permission to edit broadcast notices.',
+      };
+    }
+    const index = GDG_ANNOUNCEMENTS.findIndex((a) => a.id === announcementId);
+    if (index === -1) {
+      return { success: false, error: 'Announcement not found in chapter records.' };
+    }
+    const updated = {
+      ...GDG_ANNOUNCEMENTS[index],
+      ...updateData,
+    };
+    GDG_ANNOUNCEMENTS[index] = updated;
+    return { success: true, announcement: updated };
+  },
+
+  async deleteAnnouncement(announcementId, role) {
+    await delay();
+    if (role !== 'ADMIN' && role !== 'LEAD') {
+      return {
+        success: false,
+        error: 'Unauthorized: Only Admins and Leads have permission to delete broadcast notices.',
+      };
+    }
+    const index = GDG_ANNOUNCEMENTS.findIndex((a) => a.id === announcementId);
+    if (index === -1) {
+      return { success: false, error: 'Announcement not found in chapter records.' };
+    }
+    const [deleted] = GDG_ANNOUNCEMENTS.splice(index, 1);
+    return { success: true, announcement: deleted };
+  },
 };
 
 // ============================================================================
@@ -390,9 +525,23 @@ export const announcementService = {
 // ============================================================================
 
 export const complaintService = {
-  async getComplaints() {
+  async getComplaints(filters = {}) {
     await delay();
-    return [...GDG_COMPLAINTS];
+    let result = [...GDG_COMPLAINTS];
+    if (filters.submittedBy) {
+      result = result.filter(
+        (c) => c.submittedBy?.toLowerCase() === filters.submittedBy.toLowerCase()
+      );
+    }
+    if (filters.domain) {
+      result = result.filter(
+        (c) => c.domain?.toLowerCase() === filters.domain.toLowerCase()
+      );
+    }
+    if (filters.targetRole) {
+      result = result.filter((c) => c.targetRole === filters.targetRole);
+    }
+    return result;
   },
 
   async submitComplaint(data) {
@@ -405,6 +554,16 @@ export const complaintService = {
     };
     GDG_COMPLAINTS.unshift(newEntry);
     return { success: true, complaint: newEntry };
+  },
+
+  async resolveComplaint(id, notes = '') {
+    await delay();
+    const item = GDG_COMPLAINTS.find((c) => c.id === id);
+    if (item) {
+      item.status = 'Resolved';
+      if (notes) item.resolutionNotes = notes;
+    }
+    return { success: true, complaint: item };
   },
 };
 
@@ -445,3 +604,139 @@ export const topicService = {
     return result;
   },
 };
+
+// ============================================================================
+// GOOGLE MEET SESSIONS SERVICE (TODO: Connect to /api/v1/meetings/)
+// ============================================================================
+
+export const meetingService = {
+  async getMeetings(filters = {}) {
+    await delay();
+    let result = [...GDG_MEETINGS];
+
+    // Role-based authorization & visibility filtering
+    if (filters.role === 'MENTEE') {
+      const menteeId = filters.menteeId;
+      const menteeName = filters.menteeName?.toLowerCase();
+      const menteeDomain = filters.domain?.toLowerCase();
+
+      result = result.filter((m) => {
+        // All-chapter meetings
+        if (m.targetType === 'ALL' || m.domain === 'All Tracks') return true;
+        // Domain/Track-wide meetings
+        if (m.domain && menteeDomain && m.domain.toLowerCase() === menteeDomain) return true;
+        // Explicitly assigned mentee
+        if (Array.isArray(m.attendeeMentees) && menteeId && m.attendeeMentees.includes(menteeId)) return true;
+        if (
+          Array.isArray(m.attendeeMenteeNames) &&
+          menteeName &&
+          m.attendeeMenteeNames.map((n) => n.toLowerCase()).includes(menteeName)
+        ) {
+          return true;
+        }
+        return false;
+      });
+    } else if (filters.role === 'MENTOR') {
+      const mentorId = filters.mentorId;
+      const mentorName = filters.mentorName?.toLowerCase();
+      const mentorDomain = filters.domain?.toLowerCase();
+
+      result = result.filter((m) => {
+        // Meetings organized by this mentor
+        if (
+          m.organizerId === mentorId ||
+          (m.organizer && mentorName && m.organizer.toLowerCase() === mentorName)
+        ) {
+          return true;
+        }
+        // Track meetings in this mentor's domain
+        if (m.domain && mentorDomain && m.domain.toLowerCase() === mentorDomain) return true;
+        // All-chapter meetings
+        if (m.targetType === 'ALL' || m.domain === 'All Tracks') return true;
+        return false;
+      });
+    }
+
+    // Specific domain filter if provided
+    if (filters.domain && filters.domain !== 'All' && filters.domain !== 'All Tracks') {
+      result = result.filter((m) => m.domain === filters.domain);
+    }
+
+    // Status filter if provided
+    if (filters.status && filters.status !== 'All') {
+      result = result.filter((m) => m.status === filters.status);
+    }
+
+    return result;
+  },
+
+  async createMeeting(data) {
+    await delay();
+    const cleanUrl = data.meetUrl ? data.meetUrl.trim() : '';
+    if (!isValidGoogleMeetUrl(cleanUrl)) {
+      return {
+        success: false,
+        error:
+          'Invalid Google Meet URL. Please provide a valid link from meet.google.com (e.g. https://meet.google.com/abc-defg-hij).',
+      };
+    }
+
+    const newMeeting = {
+      id: 'meet-0' + (GDG_MEETINGS.length + 1),
+      ...data,
+      meetUrl: normalizeGoogleMeetUrl(cleanUrl),
+      status: 'Scheduled',
+      createdAt: new Date().toISOString().split('T')[0],
+    };
+
+    GDG_MEETINGS.unshift(newMeeting);
+    return { success: true, meeting: newMeeting };
+  },
+
+  async updateMeeting(id, data) {
+    await delay();
+    const idx = GDG_MEETINGS.findIndex((m) => m.id === id);
+    if (idx === -1) {
+      return { success: false, error: 'Meeting not found.' };
+    }
+
+    if (data.meetUrl) {
+      const cleanUrl = data.meetUrl.trim();
+      if (!isValidGoogleMeetUrl(cleanUrl)) {
+        return {
+          success: false,
+          error:
+            'Invalid Google Meet URL. Please provide a valid link from meet.google.com (e.g. https://meet.google.com/abc-defg-hij).',
+        };
+      }
+      data.meetUrl = normalizeGoogleMeetUrl(cleanUrl);
+    }
+
+    GDG_MEETINGS[idx] = {
+      ...GDG_MEETINGS[idx],
+      ...data,
+    };
+
+    return { success: true, meeting: GDG_MEETINGS[idx] };
+  },
+
+  async cancelMeeting(id) {
+    await delay();
+    const item = GDG_MEETINGS.find((m) => m.id === id);
+    if (!item) {
+      return { success: false, error: 'Meeting not found.' };
+    }
+    item.status = 'Cancelled';
+    return { success: true, meeting: item };
+  },
+
+  async deleteMeeting(id) {
+    await delay();
+    const idx = GDG_MEETINGS.findIndex((m) => m.id === id);
+    if (idx !== -1) {
+      GDG_MEETINGS.splice(idx, 1);
+    }
+    return { success: true };
+  },
+};
+

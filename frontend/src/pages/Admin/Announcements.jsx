@@ -1,28 +1,89 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { AnnouncementCard } from '../../components/announcements/AnnouncementCard';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CreateAnnouncementModal } from '../../components/announcements/CreateAnnouncementModal';
+import { ConfirmDeleteModal } from '../../components/common/ConfirmDeleteModal';
 import { announcementService } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { Megaphone, Plus, Search } from 'lucide-react';
 
 export const AdminAnnouncements = () => {
+  const { role } = useAuth();
+  const { toast } = useToast();
+
   const [announcements, setAnnouncements] = useState([]);
   const [filterCategory, setFilterCategory] = useState('ALL');
   const [search, setSearch] = useState('');
+
+  // Modals & management state
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [announcementToEdit, setAnnouncementToEdit] = useState(null);
+  const [announcementToDelete, setAnnouncementToDelete] = useState(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
       const data = await announcementService.getAnnouncements();
-      setAnnouncements(data);
+      if (active) {
+        setAnnouncements(data);
+      }
     };
     load();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleAnnouncementCreated = (newAnn) => {
-    setAnnouncements((prev) => [newAnn, ...prev]);
+  const handleOpenCreate = () => {
+    setAnnouncementToEdit(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (announcement) => {
+    setAnnouncementToEdit(announcement);
+    setIsModalOpen(true);
+  };
+
+  const handleAnnouncementSaved = (savedAnnouncement) => {
+    setAnnouncements((prev) => {
+      const index = prev.findIndex((a) => a.id === savedAnnouncement.id);
+      if (index >= 0) {
+        const updated = [...prev];
+        updated[index] = savedAnnouncement;
+        return updated;
+      }
+      return [savedAnnouncement, ...prev];
+    });
+  };
+
+  const handleOpenDelete = (announcement) => {
+    setAnnouncementToDelete(announcement);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!announcementToDelete) return;
+    setIsDeleting(true);
+    try {
+      const res = await announcementService.deleteAnnouncement(announcementToDelete.id, role);
+      if (res.success) {
+        setAnnouncements((prev) => prev.filter((a) => a.id !== announcementToDelete.id));
+        toast.success(`Announcement "${announcementToDelete.title}" removed from chapter notice board.`);
+        setIsDeleteModalOpen(false);
+        setAnnouncementToDelete(null);
+      } else {
+        toast.error(res.error || 'Failed to delete announcement. Notice preserved.');
+      }
+    } catch (err) {
+      toast.error(err.message || 'Error occurred while attempting to delete announcement.');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const filteredAnnouncements = announcements.filter((a) => {
@@ -30,7 +91,7 @@ export const AdminAnnouncements = () => {
     if (search.trim()) {
       const q = search.toLowerCase();
       return (
-        a.title.toLowerCase().includes(q) ||
+        a.title?.toLowerCase().includes(q) ||
         (a.content && a.content.toLowerCase().includes(q)) ||
         (a.author && a.author.toLowerCase().includes(q))
       );
@@ -44,7 +105,7 @@ export const AdminAnnouncements = () => {
         title="Official Broadcasts & Notices"
         subtitle="Broadcast critical updates, deadlines, and vouchers across GDG MMDU members."
         actions={
-          <Button size="sm" icon={Plus} onClick={() => setIsModalOpen(true)}>
+          <Button size="sm" icon={Plus} onClick={handleOpenCreate}>
             Publish Notice
           </Button>
         }
@@ -69,7 +130,7 @@ export const AdminAnnouncements = () => {
               <button
                 key={cat}
                 onClick={() => setFilterCategory(cat)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   filterCategory === cat
                     ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -93,7 +154,7 @@ export const AdminAnnouncements = () => {
               : 'No broadcast announcements published yet.'
           }
           action={
-            <Button size="sm" icon={Plus} onClick={() => setIsModalOpen(true)}>
+            <Button size="sm" icon={Plus} onClick={handleOpenCreate}>
               Broadcast First Notice
             </Button>
           }
@@ -101,16 +162,39 @@ export const AdminAnnouncements = () => {
       ) : (
         <div className="space-y-4 max-w-4xl">
           {filteredAnnouncements.map((ann) => (
-            <AnnouncementCard key={ann.id} announcement={ann} />
+            <AnnouncementCard
+              key={ann.id}
+              announcement={ann}
+              canManage={true}
+              onEdit={handleOpenEdit}
+              onDelete={handleOpenDelete}
+            />
           ))}
         </div>
       )}
 
-      {/* Create Announcement Modal */}
+      {/* Create / Edit Announcement Modal */}
       <CreateAnnouncementModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onAnnouncementCreated={handleAnnouncementCreated}
+        announcementToEdit={announcementToEdit}
+        onAnnouncementSaved={handleAnnouncementSaved}
+      />
+
+      {/* Confirmation Dialog for Deletion */}
+      <ConfirmDeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          if (!isDeleting) {
+            setIsDeleteModalOpen(false);
+            setAnnouncementToDelete(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+        title="Delete Broadcast Notice"
+        itemTitle={announcementToDelete?.title || 'Selected Announcement'}
+        itemType="announcement"
+        isDeleting={isDeleting}
       />
     </div>
   );

@@ -4,6 +4,7 @@ import { StatCard } from '../../components/common/StatCard';
 import { ProjectCard } from '../../components/projects/ProjectCard';
 import { EventCard } from '../../components/events/EventCard';
 import { AnnouncementCard } from '../../components/announcements/AnnouncementCard';
+import { DashboardMeetingsSection } from '../../components/meetings/DashboardMeetingsSection';
 import { Card, CardHeader, CardBody } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
@@ -324,6 +325,9 @@ export const LeadDashboard = () => {
           </Card>
         </div>
       </div>
+
+      {/* Chapter Mentoring & Google Meet Syncs */}
+      <DashboardMeetingsSection />
 
       {/* Events & Announcements Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

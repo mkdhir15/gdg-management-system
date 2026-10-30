@@ -21,26 +21,28 @@ import {
   Shield,
   Settings,
   X,
+  Video,
 } from 'lucide-react';
 
 const ROLE_NAV_CONFIG = {
   [MOCK_ROLES.ADMIN]: [
     { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-    { label: 'Users', path: '/admin/users', icon: Users },
     { label: 'Leads', path: '/admin/leads', icon: UserCheck },
     { label: 'Mentors', path: '/admin/mentors', icon: GraduationCap },
     { label: 'Mentees', path: '/admin/mentees', icon: Sparkles },
     { label: 'Assignments', path: '/admin/assignments', icon: UserPlus },
     { label: 'Projects', path: '/admin/projects', icon: FolderGit2 },
+    { label: 'Meetings', path: '/admin/meetings', icon: Video },
     { label: 'Events', path: '/admin/events', icon: Calendar },
     { label: 'Announcements', path: '/admin/announcements', icon: Megaphone },
-    { label: 'Complaints', path: '/admin/complaints', icon: AlertCircle, badge: '2' },
+    { label: 'Complaints', path: '/admin/complaints', icon: AlertCircle, badge: '4' },
   ],
   [MOCK_ROLES.LEAD]: [
     { label: 'Dashboard', path: '/lead/dashboard', icon: LayoutDashboard },
     { label: 'Mentors', path: '/lead/mentors', icon: GraduationCap },
     { label: 'Mentees', path: '/lead/mentees', icon: Sparkles },
     { label: 'Projects', path: '/lead/projects', icon: FolderGit2 },
+    { label: 'Meetings', path: '/lead/meetings', icon: Video },
     { label: 'Events', path: '/lead/events', icon: Calendar },
     { label: 'Announcements', path: '/lead/announcements', icon: Megaphone },
     { label: 'Reports', path: '/lead/reports', icon: FileBarChart },
@@ -51,6 +53,7 @@ const ROLE_NAV_CONFIG = {
     { label: 'Topics', path: '/mentor/topics', icon: BookOpen },
     { label: 'Tasks', path: '/mentor/tasks', icon: CheckSquare },
     { label: 'Projects', path: '/mentor/projects', icon: FolderGit2 },
+    { label: 'Meetings', path: '/mentor/meetings', icon: Video },
     { label: 'Submissions', path: '/mentor/submissions', icon: FileCheck2, badge: '3' },
     { label: 'Feedback', path: '/mentor/feedback', icon: MessageSquareQuote },
     { label: 'Complaints', path: '/mentor/complaints', icon: AlertCircle },
@@ -60,6 +63,7 @@ const ROLE_NAV_CONFIG = {
   [MOCK_ROLES.MENTEE]: [
     { label: 'Dashboard', path: '/mentee/dashboard', icon: LayoutDashboard },
     { label: 'My Mentor', path: '/mentee/mentor', icon: GraduationCap },
+    { label: 'Meetings', path: '/mentee/meetings', icon: Video },
     { label: 'My Topics', path: '/mentee/topics', icon: BookOpen },
     { label: 'My Tasks', path: '/mentee/tasks', icon: CheckSquare, badge: '2' },
     { label: 'My Projects', path: '/mentee/projects', icon: FolderGit2 },
@@ -175,22 +179,6 @@ export const Sidebar = ({ isOpen, onClose }) => {
             </NavLink>
           </div>
         </nav>
-
-        {/* Sidebar Footer info */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#111827]">
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
-            <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
-              MMDU Campus Chapter
-            </p>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Maharishi Markandeshwar (Deemed to be University)
-            </p>
-            <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500">
-              <span>v1.0.4 - Production</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" title="Online" />
-            </div>
-          </div>
-        </div>
       </aside>
     </>
   );

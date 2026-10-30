@@ -8,6 +8,8 @@ import { QuickActions } from '../../components/dashboard/QuickActions';
 import { TaskCard } from '../../components/tasks/TaskCard';
 import { ProjectCard } from '../../components/projects/ProjectCard';
 import { AnnouncementCard } from '../../components/announcements/AnnouncementCard';
+import { ProfileAvatar } from '../../components/common/ProfileAvatar';
+import { DashboardMeetingsSection } from '../../components/meetings/DashboardMeetingsSection';
 import { useAuth } from '../../context/AuthContext';
 import {
   GraduationCap,
@@ -41,6 +43,7 @@ export const MentorDashboard = () => {
 
   // Find mentor profile, fallback to Harsh if currentUser is not a mentor
   const mentor =
+    (currentUser?.role === 'MENTOR' && currentUser?.id === 'dev-mentor' ? currentUser : null) ||
     GDG_MENTORS.find(
       (m) => m.id === currentUser?.id || m.name.toLowerCase() === currentUser?.name?.toLowerCase()
     ) || GDG_MENTORS[0];
@@ -192,10 +195,11 @@ export const MentorDashboard = () => {
             return (
               <Card key={mentee.id} className="p-4 border-slate-200 dark:border-slate-800">
                 <div className="flex items-start gap-3">
-                  <img
-                    src={mentee.avatar}
-                    alt={mentee.name}
-                    className="w-11 h-11 rounded-full object-cover ring-2 ring-purple-500/30 shrink-0"
+                  <ProfileAvatar
+                    src={mentee.avatar || mentee.profileImage}
+                    name={mentee.name}
+                    size="md"
+                    className="ring-2 ring-purple-500/30 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
@@ -332,6 +336,9 @@ export const MentorDashboard = () => {
           </div>
         </div>
       )}
+
+      {/* Google Meet Mentoring Sessions */}
+      <DashboardMeetingsSection />
 
       {/* Announcements */}
       <div className="space-y-3">

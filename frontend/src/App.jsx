@@ -14,6 +14,14 @@ import { NotFound } from './pages/Error/NotFound';
 import { Unauthorized } from './pages/Error/Unauthorized';
 import { Settings } from './pages/Settings/Settings';
 
+// Modular GDG Architecture Pages (Experience A & B)
+import { LandingPage } from './pages/LandingPage';
+import { PortalPreviewPage } from './pages/PortalPreviewPage';
+import { MenteeDashboard as MenteePortal } from './pages/MenteeDashboard';
+import { MentorDashboard as MentorPortal } from './pages/MentorDashboard';
+import { LeadDashboard as LeadPortal } from './pages/LeadDashboard';
+import { AdminDashboard as AdminPortal } from './pages/AdminDashboard';
+
 // Admin Pages
 import { AdminDashboard } from './pages/Admin/Dashboard';
 import { AdminUsers } from './pages/Admin/Users';
@@ -25,6 +33,7 @@ import { AdminProjects } from './pages/Admin/Projects';
 import { AdminEvents } from './pages/Admin/Events';
 import { AdminAnnouncements } from './pages/Admin/Announcements';
 import { AdminComplaints } from './pages/Admin/Complaints';
+import { AdminMeetings } from './pages/Admin/Meetings';
 
 // Lead Pages
 import { LeadDashboard } from './pages/Lead/Dashboard';
@@ -34,6 +43,7 @@ import { LeadProjects } from './pages/Lead/Projects';
 import { LeadEvents } from './pages/Lead/Events';
 import { LeadAnnouncements } from './pages/Lead/Announcements';
 import { LeadReports } from './pages/Lead/Reports';
+import { LeadMeetings } from './pages/Lead/Meetings';
 
 // Mentor Pages
 import { MentorDashboard } from './pages/Mentor/Dashboard';
@@ -46,6 +56,7 @@ import { MentorFeedback } from './pages/Mentor/Feedback';
 import { MentorComplaints } from './pages/Mentor/Complaints';
 import { MentorEvents } from './pages/Mentor/Events';
 import { MentorAnnouncements } from './pages/Mentor/Announcements';
+import { MentorMeetings } from './pages/Mentor/Meetings';
 
 // Mentee Pages
 import { MenteeDashboard } from './pages/Mentee/Dashboard';
@@ -57,6 +68,7 @@ import { MenteeSubmissions } from './pages/Mentee/Submissions';
 import { MenteeFeedback } from './pages/Mentee/Feedback';
 import { MenteeEvents } from './pages/Mentee/Events';
 import { MenteeAnnouncements } from './pages/Mentee/Announcements';
+import { MenteeMeetings } from './pages/Mentee/Meetings';
 
 /**
  * Reusable Authentication / Workspace Components
@@ -186,7 +198,15 @@ export default function App() {
               {/* Public Routes */}
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/portal-preview" element={<PortalPreviewPage />} />
               <Route path="/unauthorized" element={<Unauthorized />} />
+
+              {/* Experience B: Role-Based Siloed Portals (/app/*) */}
+              <Route path="/app" element={<Navigate to="/app/mentee" replace />} />
+              <Route path="/app/mentee" element={<MenteePortal />} />
+              <Route path="/app/mentor" element={<MentorPortal />} />
+              <Route path="/app/lead" element={<LeadPortal />} />
+              <Route path="/app/admin" element={<AdminPortal />} />
 
               {/* Shared Protected Settings Route */}
               <Route element={<ProtectedRoute allowedRoles={[MOCK_ROLES.ADMIN, MOCK_ROLES.LEAD, MOCK_ROLES.MENTOR, MOCK_ROLES.MENTEE]} />}>
@@ -206,6 +226,7 @@ export default function App() {
                   <Route path="mentees" element={<AdminMentees />} />
                   <Route path="assignments" element={<AdminAssignments />} />
                   <Route path="projects" element={<AdminProjects />} />
+                  <Route path="meetings" element={<AdminMeetings />} />
                   <Route path="events" element={<AdminEvents />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
                   <Route path="complaints" element={<AdminComplaints />} />
@@ -220,6 +241,7 @@ export default function App() {
                   <Route path="mentors" element={<LeadMentors />} />
                   <Route path="mentees" element={<LeadMentees />} />
                   <Route path="projects" element={<LeadProjects />} />
+                  <Route path="meetings" element={<LeadMeetings />} />
                   <Route path="events" element={<LeadEvents />} />
                   <Route path="announcements" element={<LeadAnnouncements />} />
                   <Route path="reports" element={<LeadReports />} />
@@ -235,6 +257,7 @@ export default function App() {
                   <Route path="topics" element={<MentorTopics />} />
                   <Route path="tasks" element={<MentorTasks />} />
                   <Route path="projects" element={<MentorProjects />} />
+                  <Route path="meetings" element={<MentorMeetings />} />
                   <Route path="submissions" element={<MentorSubmissions />} />
                   <Route path="feedback" element={<MentorFeedback />} />
                   <Route path="complaints" element={<MentorComplaints />} />
@@ -249,6 +272,7 @@ export default function App() {
                   <Route index element={<Navigate to="/mentee/dashboard" replace />} />
                   <Route path="dashboard" element={<MenteeDashboard />} />
                   <Route path="mentor" element={<MenteeMentor />} />
+                  <Route path="meetings" element={<MenteeMeetings />} />
                   <Route path="topics" element={<MenteeTopics />} />
                   <Route path="tasks" element={<MenteeTasks />} />
                   <Route path="projects" element={<MenteeProjects />} />

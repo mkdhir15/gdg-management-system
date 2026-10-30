@@ -9,6 +9,9 @@ import { TaskCard } from '../../components/tasks/TaskCard';
 import { ProjectCard } from '../../components/projects/ProjectCard';
 import { EventCard } from '../../components/events/EventCard';
 import { AnnouncementCard } from '../../components/announcements/AnnouncementCard';
+import { ProfileAvatar } from '../../components/common/ProfileAvatar';
+import { NewComplaintModal } from '../../components/complaints/NewComplaintModal';
+import { DashboardMeetingsSection } from '../../components/meetings/DashboardMeetingsSection';
 import { useAuth } from '../../context/AuthContext';
 import {
   GraduationCap,
@@ -23,6 +26,7 @@ import {
   Send,
   CheckCircle2,
   FolderGit2,
+  AlertCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -36,9 +40,11 @@ import { GDG_MENTEES, GDG_MENTORS } from '../../data/gdgData';
 
 export const MenteeDashboard = () => {
   const { currentUser } = useAuth();
+  const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
 
   // Find mentee profile, default to Mohit (project developer / mentee)
   const mentee =
+    (currentUser?.role === 'MENTEE' && currentUser?.id === 'dev-mentee' ? currentUser : null) ||
     GDG_MENTEES.find(
       (m) => m.id === currentUser?.id || m.name.toLowerCase() === currentUser?.name?.toLowerCase()
     ) || GDG_MENTEES.find((m) => m.name === 'Mohit') || GDG_MENTEES[0];
@@ -100,11 +106,21 @@ export const MenteeDashboard = () => {
         subtitle={`${mentee.track} • Assigned Mentor: ${mentor.name}`}
         badge={`${mentee.domain} Track`}
         actions={
-          <Link to="/mentee/tasks">
-            <Button size="sm" icon={CheckSquare}>
-              Submit Sprint Task
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              icon={AlertCircle}
+              onClick={() => setIsIssueModalOpen(true)}
+            >
+              Report Issue
             </Button>
-          </Link>
+            <Link to="/mentee/tasks">
+              <Button size="sm" icon={CheckSquare}>
+                Submit Sprint Task
+              </Button>
+            </Link>
+          </div>
         }
       />
 
@@ -159,10 +175,12 @@ export const MenteeDashboard = () => {
           </div>
 
           <div className="flex items-center gap-3.5 mb-4">
-            <img
-              src={mentor.avatar}
-              alt={mentor.name}
-              className="w-12 h-12 rounded-full object-cover ring-2 ring-blue-500/30"
+            <ProfileAvatar
+              src={mentor.avatar || mentor.profileImage}
+              name={mentor.name}
+              role={mentor.role}
+              size="lg"
+              className="ring-2 ring-blue-500/30 shrink-0"
             />
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -282,6 +300,9 @@ export const MenteeDashboard = () => {
         </div>
       )}
 
+      {/* Google Meet Mentoring Sessions */}
+      <DashboardMeetingsSection />
+
       {/* Events & Announcements Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
@@ -322,6 +343,11 @@ export const MenteeDashboard = () => {
           </div>
         </div>
       </div>
+
+      <NewComplaintModal
+        isOpen={isIssueModalOpen}
+        onClose={() => setIsIssueModalOpen(false)}
+      />
     </div>
   );
 };

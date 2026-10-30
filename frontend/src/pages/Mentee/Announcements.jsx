@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { AnnouncementCard } from '../../components/announcements/AnnouncementCard';
 import { announcementService } from '../../services/api';

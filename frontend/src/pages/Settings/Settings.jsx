@@ -23,7 +23,7 @@ import { ProfileAvatar } from '../../components/common/ProfileAvatar';
 
 export const Settings = () => {
   const { currentUser, role, updateProfileImage } = useAuth();
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const { toast } = useToast();
 
   const [notificationPreview, setNotificationPreview] = useState(true);
@@ -247,10 +247,10 @@ export const Settings = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => {
-                      if (isDarkMode) toggleTheme();
+                      if (isDark) toggleTheme();
                     }}
                     className={`flex items-center gap-3 p-3.5 rounded-xl border transition-all text-left ${
-                      !isDarkMode
+                      !isDark
                         ? 'border-blue-600 bg-blue-50/50 text-blue-900 dark:text-blue-100 ring-2 ring-blue-500/20'
                         : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-700 dark:text-slate-300'
                     }`}
@@ -266,10 +266,10 @@ export const Settings = () => {
 
                   <button
                     onClick={() => {
-                      if (!isDarkMode) toggleTheme();
+                      if (!isDark) toggleTheme();
                     }}
                     className={`flex items-center gap-3 p-3.5 rounded-xl border transition-all text-left ${
-                      isDarkMode
+                      isDark
                         ? 'border-blue-500 bg-blue-950/40 text-blue-100 ring-2 ring-blue-500/30'
                         : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 text-slate-700 dark:text-slate-300'
                     }`}

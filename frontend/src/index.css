@@ -5,42 +5,36 @@
 
 @layer base {
   :root {
-    --font-sans: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --color-google-blue: #1a73e8;
-    --color-google-blue-hover: #174ea6;
-    --color-google-blue-bg: #e8f0fe;
-    --color-google-red: #d93025;
-    --color-google-red-bg: #fce8e6;
-    --color-google-yellow: #f29900;
-    --color-google-yellow-bg: #fef7e0;
-    --color-google-green: #1e8e3e;
-    --color-google-green-bg: #e6f4ea;
+    --font-sans: 'Google Sans', 'Product Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --color-google-blue: #1A73E8;
+    --color-google-green: #0F9D58;
+    --color-google-yellow: #F4B400;
+    --color-google-red: #EA4335;
     
-    --color-surface-bg: #f8fafd;
-    --color-surface-card: #ffffff;
-    --color-border-subtle: #e2e8f0;
-    --color-text-primary: #1f2937;
-    --color-text-secondary: #4b5563;
-    --color-text-muted: #6b7280;
+    /* Light Surface Palette */
+    --color-surface-bg: #F8FAFC;
+    --color-surface-card: #FFFFFF;
+    --color-surface-elevated: #F1F5F9;
+    --color-border-subtle: #E2E8F0;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #475569;
+    --color-text-muted: #94A3B8;
   }
 
   .dark {
-    --color-google-blue: #8ab4f8;
-    --color-google-blue-hover: #aecbfa;
-    --color-google-blue-bg: #1e293b;
-    --color-google-red: #f28b82;
-    --color-google-red-bg: #3c2423;
-    --color-google-yellow: #fdd663;
-    --color-google-yellow-bg: #3c3218;
-    --color-google-green: #81c995;
-    --color-google-green-bg: #1c3829;
+    --color-google-blue: #1A73E8;
+    --color-google-green: #0F9D58;
+    --color-google-yellow: #F4B400;
+    --color-google-red: #EA4335;
 
-    --color-surface-bg: #0b0f17;
-    --color-surface-card: #131b2a;
-    --color-border-subtle: #1e293b;
-    --color-text-primary: #f8fafc;
-    --color-text-secondary: #94a3b8;
-    --color-text-muted: #64748b;
+    /* Dark Surface Palette */
+    --color-surface-bg: #0B0D0E;
+    --color-surface-card: #121517;
+    --color-surface-elevated: #181C1F;
+    --color-border-subtle: #27272A;
+    --color-text-primary: #F4F4F5;
+    --color-text-secondary: #A1A1AA;
+    --color-text-muted: #71717A;
   }
 
   html {
@@ -59,8 +53,8 @@
   }
 
   .dark body {
-    background-color: #0b0f17;
-    color: #f8fafc;
+    background-color: #0B0D0E;
+    color: #F4F4F5;
   }
 }
 

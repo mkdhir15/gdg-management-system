@@ -1,28 +1,89 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { EventCard } from '../../components/events/EventCard';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CreateEventModal } from '../../components/events/CreateEventModal';
+import { ConfirmDeleteModal } from '../../components/common/ConfirmDeleteModal';
 import { eventService } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { Plus, Calendar, Search } from 'lucide-react';
 
 export const AdminEvents = () => {
+  const { role } = useAuth();
+  const { toast } = useToast();
+
   const [events, setEvents] = useState([]);
   const [filterMode, setFilterMode] = useState('ALL');
   const [search, setSearch] = useState('');
+
+  // Modals & management state
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [eventToEdit, setEventToEdit] = useState(null);
+  const [eventToDelete, setEventToDelete] = useState(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
       const data = await eventService.getEvents();
-      setEvents(data);
+      if (active) {
+        setEvents(data);
+      }
     };
     load();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleEventCreated = (newEvent) => {
-    setEvents((prev) => [newEvent, ...prev]);
+  const handleOpenCreate = () => {
+    setEventToEdit(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (event) => {
+    setEventToEdit(event);
+    setIsModalOpen(true);
+  };
+
+  const handleEventSaved = (savedEvent) => {
+    setEvents((prev) => {
+      const index = prev.findIndex((e) => e.id === savedEvent.id);
+      if (index >= 0) {
+        const updated = [...prev];
+        updated[index] = savedEvent;
+        return updated;
+      }
+      return [savedEvent, ...prev];
+    });
+  };
+
+  const handleOpenDelete = (event) => {
+    setEventToDelete(event);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!eventToDelete) return;
+    setIsDeleting(true);
+    try {
+      const res = await eventService.deleteEvent(eventToDelete.id, role);
+      if (res.success) {
+        setEvents((prev) => prev.filter((e) => e.id !== eventToDelete.id));
+        toast.success(`Event "${eventToDelete.title}" removed from chapter portal.`);
+        setIsDeleteModalOpen(false);
+        setEventToDelete(null);
+      } else {
+        toast.error(res.error || 'Failed to delete event. Event has been preserved.');
+      }
+    } catch (err) {
+      toast.error(err.message || 'Error occurred while attempting to delete event.');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const filteredEvents = events.filter((e) => {
@@ -36,7 +97,7 @@ export const AdminEvents = () => {
     if (search.trim()) {
       const q = search.toLowerCase();
       return (
-        e.title.toLowerCase().includes(q) ||
+        e.title?.toLowerCase().includes(q) ||
         (e.location && e.location.toLowerCase().includes(q)) ||
         (e.description && e.description.toLowerCase().includes(q))
       );
@@ -50,7 +111,7 @@ export const AdminEvents = () => {
         title="Flagship Events & Workshops"
         subtitle="Schedule conferences, Cloud Study Jams, and mentoring hours for MMDU campus."
         actions={
-          <Button size="sm" icon={Plus} onClick={() => setIsModalOpen(true)}>
+          <Button size="sm" icon={Plus} onClick={handleOpenCreate}>
             Create New Event
           </Button>
         }
@@ -74,7 +135,7 @@ export const AdminEvents = () => {
             <button
               key={mode}
               onClick={() => setFilterMode(mode)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                 filterMode === mode
                   ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -97,7 +158,7 @@ export const AdminEvents = () => {
               : 'No chapter events scheduled at this moment.'
           }
           action={
-            <Button size="sm" icon={Plus} onClick={() => setIsModalOpen(true)}>
+            <Button size="sm" icon={Plus} onClick={handleOpenCreate}>
               Schedule First Event
             </Button>
           }
@@ -105,16 +166,39 @@ export const AdminEvents = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filteredEvents.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard
+              key={event.id}
+              event={event}
+              canManage={true}
+              onEdit={handleOpenEdit}
+              onDelete={handleOpenDelete}
+            />
           ))}
         </div>
       )}
 
-      {/* Create Event Modal */}
+      {/* Create / Edit Event Modal */}
       <CreateEventModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onEventCreated={handleEventCreated}
+        eventToEdit={eventToEdit}
+        onEventSaved={handleEventSaved}
+      />
+
+      {/* Confirmation Dialog for Deletion */}
+      <ConfirmDeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          if (!isDeleting) {
+            setIsDeleteModalOpen(false);
+            setEventToDelete(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+        title="Delete Chapter Event"
+        itemTitle={eventToDelete?.title || 'Selected Event'}
+        itemType="event"
+        isDeleting={isDeleting}
       />
     </div>
   );

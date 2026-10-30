@@ -95,28 +95,8 @@ export const Navbar = ({ onToggleSidebar }) => {
             </button>
           </div>
 
-          {/* Right Side: Role Selector Pill, Theme Toggle, NotificationCenter & User Menu */}
+          {/* Right Side: Theme Toggle, NotificationCenter & User Menu */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Quick Role Switcher Pill */}
-            <div className="hidden xl:flex items-center bg-slate-100 dark:bg-slate-850 p-1 rounded-lg border border-slate-200/80 dark:border-slate-800">
-              <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase px-2">
-                Role:
-              </span>
-              {Object.values(MOCK_ROLES).map((r) => (
-                <button
-                  key={r}
-                  onClick={() => handleQuickSwitch(r)}
-                  className={`text-[11px] font-medium px-2 py-0.5 rounded-md transition-all ${
-                    role === r
-                      ? 'bg-white dark:bg-slate-900 text-[#1a73e8] dark:text-[#8ab4f8] shadow-xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-
             {/* Theme Toggle Button */}
             <ThemeToggle />
 

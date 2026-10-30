@@ -50,28 +50,28 @@ export const TaskCard = ({ task, onStatusChange, role }) => {
         </Badge>
       </div>
 
-      <h4 className="text-sm font-bold text-slate-900 mb-1 leading-snug">
+      <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1 leading-snug">
         {task.title}
       </h4>
-      <p className="text-xs text-slate-500 line-clamp-2 mb-3 leading-relaxed">
+      <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3 leading-relaxed">
         {task.description}
       </p>
 
       {task.project && (
-        <div className="mb-3 p-2 bg-slate-50 rounded-lg flex items-center gap-1.5 text-xs text-slate-600 truncate">
-          <FolderGit2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <div className="mb-3 p-2 bg-slate-50 dark:bg-slate-800/60 rounded-lg flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 truncate">
+          <FolderGit2 className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
           <span className="truncate">{task.project}</span>
         </div>
       )}
 
-      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-1.5 text-slate-500">
-          <Calendar className="w-3.5 h-3.5 text-slate-400" />
+      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+        <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+          <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
           <span>Due {task.deadline}</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-600 font-medium">
+          <span className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">
             {role === 'MENTEE' ? `Mentor: ${task.mentor}` : `Assigned: ${task.assignedTo}`}
           </span>
         </div>

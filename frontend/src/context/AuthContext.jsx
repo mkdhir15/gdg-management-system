@@ -36,7 +36,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const switchRole = (role) => {
-    const updatedUser = authService.switchRole(role);
+    const roleKey = (role || '').toUpperCase();
+    const updatedUser = authService.switchRole(roleKey);
     setCurrentUser(updatedUser);
     return updatedUser;
   };
@@ -45,8 +46,7 @@ export const AuthProvider = ({ children }) => {
     setIsLoading(true);
     try {
       await authService.logout();
-      // Reset to admin or null
-      setCurrentUser(CURRENT_USER_PROFILES.ADMIN);
+      setCurrentUser(null);
     } finally {
       setIsLoading(false);
     }
@@ -66,12 +66,23 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginAsDevUser = (role) => {
+    if (!import.meta.env.DEV) return null;
+    const user = authService.loginAsDevUser(role);
+    if (user) {
+      setCurrentUser(user);
+    }
+    return user;
+  };
+
   return (
     <AuthContext.Provider
       value={{
         currentUser,
         role: currentUser?.role || MOCK_ROLES.ADMIN,
+        currentRole: (currentUser?.role || 'admin').toLowerCase(),
         login,
+        loginAsDevUser,
         switchRole,
         switchAccount,
         updateProfileImage,

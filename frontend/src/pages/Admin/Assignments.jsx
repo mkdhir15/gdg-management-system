@@ -5,6 +5,7 @@ import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { useToast } from '../../context/ToastContext';
+import { ProfileAvatar } from '../../components/common/ProfileAvatar';
 import {
   GraduationCap,
   Sparkles,
@@ -68,10 +69,12 @@ export const AdminAssignments = () => {
           return (
             <Card key={mentor.id} className="p-5 border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3 mb-3">
-                <img
-                  src={mentor.avatar}
-                  alt={mentor.name}
-                  className="w-11 h-11 rounded-full object-cover ring-2 ring-blue-500/20"
+                <ProfileAvatar
+                  src={mentor.avatar || mentor.profileImage}
+                  name={mentor.name}
+                  role={mentor.role}
+                  size="md"
+                  className="ring-2 ring-blue-500/20"
                 />
                 <div className="min-w-0 flex-1">
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
@@ -106,10 +109,11 @@ export const AdminAssignments = () => {
                     className="p-2 bg-slate-50 dark:bg-[#0b0f17] rounded-lg border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs group"
                   >
                     <div className="flex items-center gap-2">
-                      <img
-                        src={m.avatar}
-                        alt={m.name}
-                        className="w-5 h-5 rounded-full object-cover"
+                      <ProfileAvatar
+                        src={m.avatar || m.profileImage}
+                        name={m.name}
+                        role={m.role}
+                        size="xs"
                       />
                       <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {m.name}

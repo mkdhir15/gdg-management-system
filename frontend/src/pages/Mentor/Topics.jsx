@@ -31,32 +31,32 @@ export const MentorTopics = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {topics.map((topic) => (
-          <Card key={topic.id} className="p-5 flex flex-col justify-between">
+          <Card key={topic.id} className="p-5 flex flex-col justify-between border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <Badge variant="blue" size="sm">
                   {topic.track}
                 </Badge>
-                <span className="text-[11px] font-semibold text-slate-500">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   Level: {topic.level}
                 </span>
               </div>
 
-              <h3 className="text-base font-bold text-slate-900 mb-1.5">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1.5">
                 {topic.title}
               </h3>
-              <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
                 {topic.description}
               </p>
 
-              <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 mb-4">
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-700/60 mb-4">
                 <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-500 font-medium">Modules Completed</span>
-                  <span className="font-bold text-slate-800">
+                  <span className="text-slate-500 dark:text-slate-300 font-medium">Modules Completed</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200">
                     {topic.completedModules} / {topic.modulesCount} Modules
                   </span>
                 </div>
-                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-blue-600 rounded-full"
                     style={{
@@ -67,7 +67,7 @@ export const MentorTopics = () => {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5" />
                 {topic.enrolledMentees} Enrolled Students

@@ -103,66 +103,6 @@ export const UserMenu = () => {
             </Link>
           </div>
 
-          {/* Quick Prototype Role Switcher */}
-          <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex items-center justify-between mb-1.5">
-              <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                Simulate Role
-              </p>
-              <button
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate('/login');
-                }}
-                className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline font-medium"
-              >
-                Switch Persona
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                onClick={() => handleRoleSwitch(MOCK_ROLES.ADMIN)}
-                className={`text-left px-2 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                  role === MOCK_ROLES.ADMIN
-                    ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" /> Admin
-              </button>
-              <button
-                onClick={() => handleRoleSwitch(MOCK_ROLES.LEAD)}
-                className={`text-left px-2 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                  role === MOCK_ROLES.LEAD
-                    ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Layers className="w-3 h-3 text-amber-600 dark:text-amber-400" /> Lead
-              </button>
-              <button
-                onClick={() => handleRoleSwitch(MOCK_ROLES.MENTOR)}
-                className={`text-left px-2 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                  role === MOCK_ROLES.MENTOR
-                    ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`}
-              >
-                <GraduationCap className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Mentor
-              </button>
-              <button
-                onClick={() => handleRoleSwitch(MOCK_ROLES.MENTEE)}
-                className={`text-left px-2 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors ${
-                  role === MOCK_ROLES.MENTEE
-                    ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400" /> Mentee
-              </button>
-            </div>
-          </div>
-
           <div className="pt-1">
             <button
               onClick={handleLogout}

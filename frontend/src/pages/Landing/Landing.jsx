@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LandingLayout } from '../../layouts/LandingLayout';
-import { HeroAppPreview } from '../../components/landing/HeroAppPreview';
+import { PortalCoverageStrip } from '../../components/landing/PortalCoverageStrip';
 import {
   ArrowRight,
   ArrowDown,
@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { GDG_EVENTS } from '../../data/gdgData';
+import { TwitterX, YouTube, Instagram, LinkedIn, Github } from '../../components/common/Icons';
 
 export const Landing = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -26,32 +27,52 @@ export const Landing = () => {
   // Curated 3 flagship campus events
   const previewEvents = GDG_EVENTS.slice(0, 3);
 
-  // Official Social Channels from gdgocmmdu.org
+  // Official Social Channels from gdgocmmdu.org with authentic brand marks
   const socialLinks = [
     {
-      name: 'Twitter (X)',
+      name: 'X (formerly Twitter)',
       url: 'https://x.com/gdsc_mmdu',
       handle: '@gdsc_mmdu',
+      icon: TwitterX,
+      iconColor: 'text-zinc-900 dark:text-white',
+      accentBg: 'bg-zinc-100 dark:bg-zinc-800/80',
+      hoverBorder: 'hover:border-zinc-400 dark:hover:border-zinc-600',
     },
     {
       name: 'Instagram',
       url: 'https://instagram.com/gdg_on_campus_mmdu',
       handle: '@gdg_on_campus_mmdu',
+      icon: Instagram,
+      iconColor: 'text-[#E4405F]',
+      accentBg: 'bg-rose-50 dark:bg-rose-950/30',
+      hoverBorder: 'hover:border-[#E4405F]/50',
     },
     {
       name: 'LinkedIn',
       url: 'https://www.linkedin.com/company/79700754',
       handle: 'GDG on Campus MMDU',
-    },
-    {
-      name: 'GitHub',
-      url: 'https://github.com/Developer-Student-Clubs-MMDU',
-      handle: 'Developer-Student-Clubs-MMDU',
+      icon: LinkedIn,
+      iconColor: 'text-[#0A66C2]',
+      accentBg: 'bg-blue-50 dark:bg-blue-950/30',
+      hoverBorder: 'hover:border-[#0A66C2]/50',
     },
     {
       name: 'YouTube',
       url: 'https://www.youtube.com/@gdgmmdu',
       handle: '@gdgmmdu',
+      icon: YouTube,
+      iconColor: 'text-[#FF0000]',
+      accentBg: 'bg-red-50 dark:bg-red-950/30',
+      hoverBorder: 'hover:border-[#FF0000]/50',
+    },
+    {
+      name: 'GitHub',
+      url: 'https://github.com/Developer-Student-Clubs-MMDU',
+      handle: 'Developer-Student-Clubs-MMDU',
+      icon: Github,
+      iconColor: 'text-zinc-900 dark:text-white',
+      accentBg: 'bg-zinc-100 dark:bg-zinc-800/80',
+      hoverBorder: 'hover:border-zinc-400 dark:hover:border-zinc-600',
     },
   ];
 
@@ -94,7 +115,7 @@ export const Landing = () => {
                 to="/login"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#4285F4] hover:bg-[#1a73e8] text-white text-sm font-semibold transition-all shadow-xs"
               >
-                <span>Get Started</span>
+                <span>Sign in</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
@@ -108,11 +129,9 @@ export const Landing = () => {
             </div>
           </div>
 
-          {/* Sophisticated Application Window Preview Stage */}
-          <div className="flex justify-center relative">
-            <div className="relative rounded-2xl p-1 bg-gradient-to-b from-zinc-200/60 to-transparent dark:from-zinc-700/40 dark:to-transparent">
-              <HeroAppPreview />
-            </div>
+          {/* Simple, Static What the Portal Covers Strip */}
+          <div className="flex justify-center relative w-full pt-2">
+            <PortalCoverageStrip />
           </div>
         </div>
       </section>
@@ -455,25 +474,36 @@ export const Landing = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {socialLinks.map((channel) => (
-                  <a
-                    key={channel.name}
-                    href={channel.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3.5 rounded-xl bg-white dark:bg-[#121212] border border-zinc-200 dark:border-zinc-800 hover:border-[#4285F4] transition-colors flex items-center justify-between text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-slate-900 dark:text-white">
-                        {channel.name}
-                      </p>
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate max-w-[130px]">
-                        {channel.handle}
-                      </p>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
-                  </a>
-                ))}
+                {socialLinks.map((channel) => {
+                  const BrandIcon = channel.icon;
+                  return (
+                    <a
+                      key={channel.name}
+                      href={channel.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Official GDG MMDU ${channel.name} channel: ${channel.handle}`}
+                      className={`group p-3.5 rounded-xl bg-white dark:bg-[#121212] border border-zinc-200 dark:border-zinc-800 ${channel.hoverBorder} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] transition-all flex items-center justify-between text-xs`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-lg ${channel.accentBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}
+                        >
+                          <BrandIcon className={`w-4 h-4 ${channel.iconColor}`} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900 dark:text-white group-hover:text-[#4285F4] transition-colors truncate">
+                            {channel.name}
+                          </p>
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate max-w-[140px]">
+                            {channel.handle}
+                          </p>
+                        </div>
+                      </div>
+                      <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 shrink-0 ml-2 transition-colors" />
+                    </a>
+                  );
+                })}
               </div>
 
               {/* Portal Login Direct Link */}
@@ -512,15 +542,15 @@ export const Landing = () => {
             One platform. Better coordination. Better community management.
           </p>
 
-          <div className="pt-2 flex justify-center">
-            <Link
-              to="/login"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#4285F4] hover:bg-[#1a73e8] text-white text-sm font-semibold transition-all shadow-xs"
-            >
-              <span>Get Started</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+            <div className="pt-2 flex justify-center">
+              <Link
+                to="/login"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#4285F4] hover:bg-[#1a73e8] text-white text-sm font-semibold transition-all shadow-xs"
+              >
+                <span>Sign in</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
         </div>
       </section>
 
