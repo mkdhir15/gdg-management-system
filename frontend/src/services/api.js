@@ -36,6 +36,21 @@ import {
   DEV_USERS_BY_EMAIL,
   DEV_ADMIN,
 } from '../data/devUsers';
+import {
+  fetchApi,
+  ensureCsrf,
+  adaptUser,
+  adaptTask,
+  adaptSubmission,
+  adaptProject,
+  adaptTopic,
+  adaptMeeting,
+  adaptEvent,
+  adaptAnnouncement,
+  adaptComplaint,
+} from './realApi';
+
+const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true';
 
 const SIMULATE_DELAY_MS = 60;
 
@@ -49,10 +64,35 @@ let inMemorySession = {
 
 export const authService = {
   /**
-   * Simulates authentication. Accepts accountKey/id, email, or role.
-   * Future DRF endpoint: POST /api/v1/auth/login/
+   * Authenticates user against Django backend when VITE_USE_REAL_API=true,
+   * or falls back to in-memory mock data.
    */
   async login({ email, password, role, accountId }) {
+    if (USE_REAL_API) {
+      try {
+        await ensureCsrf();
+        const res = await fetchApi('/api/auth/login/', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        });
+        const adapted = adaptUser(res.user);
+        inMemorySession = {
+          token: 'session',
+          user: adapted,
+        };
+        return {
+          success: true,
+          user: adapted,
+          token: 'session',
+        };
+      } catch (err) {
+        return {
+          success: false,
+          error: err.message || 'Invalid email or password.',
+        };
+      }
+    }
+
     await delay();
 
     let matchedUser = null;
@@ -177,11 +217,33 @@ export const authService = {
    * Future DRF endpoint: POST /api/v1/auth/logout/
    */
   async logout() {
+    if (USE_REAL_API) {
+      try {
+        await fetchApi('/api/auth/logout/', { method: 'POST' });
+      } catch (_) {}
+      inMemorySession = {
+        token: null,
+        user: null,
+      };
+      return { success: true };
+    }
     await delay();
     inMemorySession = {
       token: null,
       user: null,
     };
+    return { success: true };
+  },
+
+  async changePassword(oldPassword, newPassword) {
+    if (USE_REAL_API) {
+      const res = await fetchApi('/api/auth/change-password/', {
+        method: 'POST',
+        body: JSON.stringify({ old_password: oldPassword, new_password: newPassword }),
+      });
+      return { success: true, message: res.message };
+    }
+    await delay();
     return { success: true };
   },
 };
@@ -192,6 +254,14 @@ export const authService = {
 
 export const dashboardService = {
   async getOverviewStats(role, userId) {
+    if (USE_REAL_API) {
+      try {
+        const stats = await fetchApi('/api/dashboard/stats/');
+        return stats;
+      } catch (err) {
+        console.warn('Real API stats fetch failed:', err);
+      }
+    }
     await delay();
     const base = getSystemStatistics();
     return {
@@ -207,6 +277,19 @@ export const dashboardService = {
   },
 
   async getDomains() {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/mentoring/domains/');
+        return (res.results || []).map((d) => ({
+          id: d.slug || `domain-${d.id}`,
+          name: d.name,
+          slug: d.slug,
+          description: d.description,
+        }));
+      } catch (err) {
+        console.warn('Real API domains fetch failed:', err);
+      }
+    }
     await delay();
     return [...GDG_DOMAINS];
   },
@@ -223,6 +306,16 @@ export const dashboardService = {
 
 export const userService = {
   async getUsers(filters = {}) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/auth/users/');
+        let list = (res.results || []).map(adaptUser);
+        if (filters.role) list = list.filter((u) => u.role === filters.role);
+        return list;
+      } catch (err) {
+        console.warn('Real API users fetch failed:', err);
+      }
+    }
     await delay();
     let result = [...ALL_GDG_USERS];
     if (filters.role) {
@@ -244,11 +337,27 @@ export const userService = {
   },
 
   async getMentors() {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/mentoring/mentors/');
+        return (res.results || []).map(adaptUser);
+      } catch (err) {
+        console.warn('Real API mentors fetch failed:', err);
+      }
+    }
     await delay();
     return [...GDG_MENTORS];
   },
 
   async getMentees(filters = {}) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/mentoring/mentees/');
+        return (res.results || []).map(adaptUser);
+      } catch (err) {
+        console.warn('Real API mentees fetch failed:', err);
+      }
+    }
     await delay();
     let list = [...GDG_MENTEES];
     if (filters.mentorId) {
@@ -294,6 +403,17 @@ export const userService = {
 
 export const projectService = {
   async getProjects(filters = {}) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/work/projects/');
+        let list = (res.results || []).map(adaptProject);
+        if (filters.status && filters.status !== 'All') list = list.filter((p) => p.status === filters.status);
+        if (filters.domain) list = list.filter((p) => p.domain === filters.domain);
+        return list;
+      } catch (err) {
+        console.warn('Real API projects fetch failed:', err);
+      }
+    }
     await delay();
     let result = [...GDG_PROJECTS];
     if (filters.status && filters.status !== 'All') {
@@ -332,6 +452,17 @@ export const projectService = {
 
 export const taskService = {
   async getTasks(filters = {}) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/work/tasks/');
+        let list = (res.results || []).map(adaptTask);
+        if (filters.status && filters.status !== 'All') list = list.filter((t) => t.status === filters.status);
+        if (filters.assignedToId) list = list.filter((t) => t.assignedToId === filters.assignedToId);
+        return list;
+      } catch (err) {
+        console.warn('Real API tasks fetch failed:', err);
+      }
+    }
     await delay();
     let result = [...GDG_TASKS];
     if (filters.status && filters.status !== 'All') {
@@ -356,6 +487,17 @@ export const taskService = {
   },
 
   async updateTaskStatus(taskId, newStatus) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi(`/api/work/tasks/${taskId}/`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: newStatus }),
+        });
+        return { success: true, task: adaptTask(res) };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
     await delay();
     const task = GDG_TASKS.find((t) => t.id === taskId);
     if (task) {
@@ -371,11 +513,30 @@ export const taskService = {
 
 export const eventService = {
   async getEvents() {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/events/');
+        return (res.results || []).map(adaptEvent);
+      } catch (err) {
+        console.warn('Real API events fetch failed:', err);
+      }
+    }
     await delay();
     return [...GDG_EVENTS];
   },
 
   async createEvent(eventData, role) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/events/', {
+          method: 'POST',
+          body: JSON.stringify(eventData),
+        });
+        return { success: true, event: adaptEvent(res) };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
     await delay();
     if (role !== 'ADMIN' && role !== 'LEAD') {
       return {
@@ -405,6 +566,17 @@ export const eventService = {
   },
 
   async updateEvent(eventId, updateData, role) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi(`/api/events/${eventId}/`, {
+          method: 'PATCH',
+          body: JSON.stringify(updateData),
+        });
+        return { success: true, event: adaptEvent(res) };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
     await delay();
     if (role !== 'ADMIN' && role !== 'LEAD') {
       return {
@@ -425,6 +597,14 @@ export const eventService = {
   },
 
   async deleteEvent(eventId, role) {
+    if (USE_REAL_API) {
+      try {
+        await fetchApi(`/api/events/${eventId}/`, { method: 'DELETE' });
+        return { success: true };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
     await delay();
     if (role !== 'ADMIN' && role !== 'LEAD') {
       return {
@@ -447,11 +627,30 @@ export const eventService = {
 
 export const announcementService = {
   async getAnnouncements() {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/announcements/');
+        return (res.results || []).map(adaptAnnouncement);
+      } catch (err) {
+        console.warn('Real API announcements fetch failed:', err);
+      }
+    }
     await delay();
     return [...GDG_ANNOUNCEMENTS];
   },
 
   async createAnnouncement(announcementData, role) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi('/api/announcements/', {
+          method: 'POST',
+          body: JSON.stringify(announcementData),
+        });
+        return { success: true, announcement: adaptAnnouncement(res) };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
     await delay();
     if (role !== 'ADMIN' && role !== 'LEAD') {
       return {
@@ -484,6 +683,17 @@ export const announcementService = {
   },
 
   async updateAnnouncement(announcementId, updateData, role) {
+    if (USE_REAL_API) {
+      try {
+        const res = await fetchApi(`/api/announcements/${announcementId}/`, {
+          method: 'PATCH',
+          body: JSON.stringify(updateData),
+        });
+        return { success: true, announcement: adaptAnnouncement(res) };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
     await delay();
     if (role !== 'ADMIN' && role !== 'LEAD') {
       return {
@@ -504,6 +714,14 @@ export const announcementService = {
   },
 
   async deleteAnnouncement(announcementId, role) {
+    if (USE_REAL_API) {
+      try {
+        await fetchApi(`/api/announcements/${announcementId}/`, { method: 'DELETE' });
+        return { success: true };
+      } catch (err) {
+        return { success: false, error: err.message };
+      }
+    }
     await delay();
     if (role !== 'ADMIN' && role !== 'LEAD') {
       return {
