@@ -35,6 +35,12 @@ INSTALLED_APPS = [
     # Foundation apps
     'core',
     'accounts',
+    'mentoring',
+    'work',
+    'meetings',
+    'events',
+    'announcements',
+    'issues',
 ]
 
 MIDDLEWARE = [
