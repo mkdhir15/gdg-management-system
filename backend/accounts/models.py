@@ -1,16 +1,9 @@
-"""
-accounts/models.py - Custom User model.
-Topic: Syllabus Phase 3 - OOP: Inheritance and Composition.
-Topic: Syllabus Phase 6 - Django Models and Relationships.
-"""
-
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
 
 class UserManager(BaseUserManager):
-    """Custom user manager supporting email-based authentication."""
 
     def create_user(self, email, password=None, **extra_fields):
         if not email:
@@ -40,11 +33,6 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-    """
-    Topic: Syllabus Phase 3 - Custom User Model extending AbstractUser.
-    Email acts as unique username. Supports 4 core chapter roles.
-    """
-
     class Role(models.TextChoices):
         ADMIN = 'ADMIN', 'Admin'
         LEAD = 'LEAD', 'Lead'

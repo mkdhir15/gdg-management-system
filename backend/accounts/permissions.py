@@ -1,21 +1,8 @@
-"""
-accounts/permissions.py - Role-based authorization decorator.
-Topic: Syllabus Phase 2 - Decorators and Higher-Order Functions.
-"""
-
 import functools
 from django.http import JsonResponse
 
 
 def role_required(*allowed_roles):
-    """
-    Topic: Syllabus Phase 2 - Decorator pattern.
-    Enforces authentication, password change restriction, and role authorization.
-    Returns:
-      401 if unauthenticated.
-      403 if user must_change_password is True.
-      403 if user's role is not in allowed_roles.
-    """
     def decorator(view_func):
         @functools.wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):

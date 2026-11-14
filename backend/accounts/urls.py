@@ -1,8 +1,3 @@
-"""
-accounts/urls.py - URL routing for accounts application.
-Topic: Syllabus Phase 5 - URL routing.
-"""
-
 from django.urls import path
 from accounts import views
 

@@ -1,8 +1,3 @@
-"""
-accounts/management/commands/check_login.py - Self-diagnostic command.
-Topic: Syllabus Phase 4 - HTTP request/response inspection and session verification.
-"""
-
 import getpass
 from django.conf import settings
 from django.core.management.base import BaseCommand

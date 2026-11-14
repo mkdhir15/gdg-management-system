@@ -1,8 +1,3 @@
-"""
-accounts/tests.py - Test suite for accounts and authentication.
-Topic: Syllabus Phase 8 - Authentication vs Authorization.
-"""
-
 from django.core.cache import cache
 from django.test import TestCase, Client
 from accounts.models import User
@@ -10,10 +5,6 @@ from core.testing import make_user
 
 
 class AccountsAuthTestCase(TestCase):
-    """
-    Test suite covering authentication, authorization, lockout, and password management.
-    """
-
     def setUp(self):
         cache.clear()
         self.client = Client()

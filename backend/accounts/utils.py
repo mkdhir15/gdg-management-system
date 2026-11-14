@@ -1,8 +1,3 @@
-"""
-accounts/utils.py - Security utilities and password generators.
-Topic: Syllabus Phase 2 - String manipulation, random choice, and exception handling.
-"""
-
 import secrets
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -16,11 +11,6 @@ ALL_SAFE = SAFE_UPPER + SAFE_LOWER + SAFE_DIGITS + SAFE_SYMBOLS
 
 
 def generate_temp_password():
-    """
-    Topic: Syllabus Phase 2 - Randomization and password validation.
-    Generates a cryptographically strong 14-character temporary password
-    guaranteed to pass Django password validators.
-    """
     system_random = secrets.SystemRandom()
 
     for _ in range(50):

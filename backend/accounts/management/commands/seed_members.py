@@ -1,8 +1,3 @@
-"""
-accounts/management/commands/seed_members.py - Seeds members from members.csv.
-Topic: Syllabus Phase 2 - File handling (CSV) and Exception handling.
-"""
-
 import csv
 from pathlib import Path
 from django.conf import settings
