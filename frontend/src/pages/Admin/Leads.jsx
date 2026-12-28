@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { UserCard } from '../../components/users/UserCard';
 import { userService } from '../../services/api';
-import { MOCK_ROLES } from '../../services/mockData';
 import { Button } from '../../components/common/Button';
 import { UserPlus, Award } from 'lucide-react';
 

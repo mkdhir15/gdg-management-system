@@ -1,39 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { TwitterX, YouTube, Instagram, LinkedIn, Github } from './Icons';
 import gdgLogo from '../../assets/gdgmmdu-logo.jpg';
 import { MapPin, Mail, ArrowUpRight } from 'lucide-react';
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
-
-  const socialLinks = [
-    {
-      name: 'X (formerly Twitter)',
-      url: 'https://x.com/gdsc_mmdu',
-      icon: TwitterX,
-    },
-    {
-      name: 'Instagram',
-      url: 'https://instagram.com/gdg_on_campus_mmdu',
-      icon: Instagram,
-    },
-    {
-      name: 'LinkedIn',
-      url: 'https://www.linkedin.com/company/79700754',
-      icon: LinkedIn,
-    },
-    {
-      name: 'YouTube',
-      url: 'https://www.youtube.com/@gdgmmdu',
-      icon: YouTube,
-    },
-    {
-      name: 'GitHub',
-      url: 'https://github.com/Developer-Student-Clubs-MMDU',
-      icon: Github,
-    },
-  ];
 
   return (
     <footer className="border-t border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-[#0B0D0E] text-slate-600 dark:text-zinc-400 text-xs transition-colors">
@@ -54,23 +25,6 @@ export const Footer = () => {
             <p className="text-slate-500 dark:text-zinc-400 text-xs leading-relaxed">
               Google Developer Group on Campus at Maharishi Markandeshwar (Deemed to be University), Mullana, India.
             </p>
-            <div className="flex items-center gap-2 pt-1">
-              {socialLinks.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <a
-                    key={item.name}
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Visit GDG MMDU on ${item.name}`}
-                    className="p-1.5 rounded-lg text-slate-500 dark:text-zinc-400 hover:text-[#1A73E8] dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-zinc-800/80 transition-colors"
-                  >
-                    <IconComponent className="w-4 h-4" />
-                  </a>
-                );
-              })}
-            </div>
           </div>
 
           {/* Col 2: Campus Location */}

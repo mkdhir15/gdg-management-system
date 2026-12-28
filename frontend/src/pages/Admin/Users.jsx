@@ -6,7 +6,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { InviteUserModal } from '../../components/users/InviteUserModal';
 import { useToast } from '../../context/ToastContext';
 import { userService } from '../../services/api';
-import { MOCK_ROLES } from '../../services/mockData';
+import { ROLES } from '../../data/roles';
 import { Search, UserPlus, Download, Users } from 'lucide-react';
 
 export const AdminUsers = () => {
@@ -88,7 +88,7 @@ export const AdminUsers = () => {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          {['ALL', MOCK_ROLES.ADMIN, MOCK_ROLES.LEAD, MOCK_ROLES.MENTOR, MOCK_ROLES.MENTEE].map(
+          {['ALL', ROLES.ADMIN, ROLES.LEAD, ROLES.MENTOR, ROLES.MENTEE].map(
             (r) => (
               <button
                 key={r}

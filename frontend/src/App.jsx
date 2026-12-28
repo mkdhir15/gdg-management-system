@@ -5,7 +5,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { MOCK_ROLES } from './data/gdgData';
+import { ROLES } from './data/roles';
 
 // Public Pages
 import { Landing } from './pages/Landing/Landing';
@@ -13,14 +13,6 @@ import { Login } from './pages/Login/Login';
 import { NotFound } from './pages/Error/NotFound';
 import { Unauthorized } from './pages/Error/Unauthorized';
 import { Settings } from './pages/Settings/Settings';
-
-// Modular GDG Architecture Pages (Experience A & B)
-import { LandingPage } from './pages/LandingPage';
-import { PortalPreviewPage } from './pages/PortalPreviewPage';
-import { MenteeDashboard as MenteePortal } from './pages/MenteeDashboard';
-import { MentorDashboard as MentorPortal } from './pages/MentorDashboard';
-import { LeadDashboard as LeadPortal } from './pages/LeadDashboard';
-import { AdminDashboard as AdminPortal } from './pages/AdminDashboard';
 
 // Admin Pages
 import { AdminDashboard } from './pages/Admin/Dashboard';
@@ -198,25 +190,17 @@ export default function App() {
               {/* Public Routes */}
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/portal-preview" element={<PortalPreviewPage />} />
               <Route path="/unauthorized" element={<Unauthorized />} />
 
-              {/* Experience B: Role-Based Siloed Portals (/app/*) */}
-              <Route path="/app" element={<Navigate to="/app/mentee" replace />} />
-              <Route path="/app/mentee" element={<MenteePortal />} />
-              <Route path="/app/mentor" element={<MentorPortal />} />
-              <Route path="/app/lead" element={<LeadPortal />} />
-              <Route path="/app/admin" element={<AdminPortal />} />
-
               {/* Shared Protected Settings Route */}
-              <Route element={<ProtectedRoute allowedRoles={[MOCK_ROLES.ADMIN, MOCK_ROLES.LEAD, MOCK_ROLES.MENTOR, MOCK_ROLES.MENTEE]} />}>
+              <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.LEAD, ROLES.MENTOR, ROLES.MENTEE]} />}>
                 <Route element={<DashboardLayout />}>
                   <Route path="/settings" element={<Settings />} />
                 </Route>
               </Route>
 
               {/* Admin Protected Routes */}
-              <Route element={<ProtectedRoute allowedRoles={[MOCK_ROLES.ADMIN]} />}>
+              <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
                 <Route path="/admin" element={<DashboardLayout />}>
                   <Route index element={<Navigate to="/admin/dashboard" replace />} />
                   <Route path="dashboard" element={<AdminDashboard />} />
@@ -234,7 +218,7 @@ export default function App() {
               </Route>
 
               {/* Lead Protected Routes */}
-              <Route element={<ProtectedRoute allowedRoles={[MOCK_ROLES.LEAD]} />}>
+              <Route element={<ProtectedRoute allowedRoles={[ROLES.LEAD]} />}>
                 <Route path="/lead" element={<DashboardLayout />}>
                   <Route index element={<Navigate to="/lead/dashboard" replace />} />
                   <Route path="dashboard" element={<LeadDashboard />} />
@@ -249,7 +233,7 @@ export default function App() {
               </Route>
 
               {/* Mentor Protected Routes */}
-              <Route element={<ProtectedRoute allowedRoles={[MOCK_ROLES.MENTOR]} />}>
+              <Route element={<ProtectedRoute allowedRoles={[ROLES.MENTOR]} />}>
                 <Route path="/mentor" element={<DashboardLayout />}>
                   <Route index element={<Navigate to="/mentor/dashboard" replace />} />
                   <Route path="dashboard" element={<MentorDashboard />} />
@@ -267,7 +251,7 @@ export default function App() {
               </Route>
 
               {/* Mentee Protected Routes */}
-              <Route element={<ProtectedRoute allowedRoles={[MOCK_ROLES.MENTEE]} />}>
+              <Route element={<ProtectedRoute allowedRoles={[ROLES.MENTEE]} />}>
                 <Route path="/mentee" element={<DashboardLayout />}>
                   <Route index element={<Navigate to="/mentee/dashboard" replace />} />
                   <Route path="dashboard" element={<MenteeDashboard />} />

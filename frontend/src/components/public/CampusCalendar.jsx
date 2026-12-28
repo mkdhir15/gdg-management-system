@@ -1,24 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PillBadge } from '../common/PillBadge';
 import { Button } from '../common/Button';
-import { GDG_EVENTS } from '../../data/gdgData';
+import { eventService } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { Calendar, Clock, MapPin, Users, CheckCircle2, Search } from 'lucide-react';
 
 export const CampusCalendar = () => {
+  const { currentUser } = useAuth();
+  const [events, setEvents] = useState([]);
   const [filterType, setFilterType] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [rsvpStates, setRsvpStates] = useState({});
 
-  // STRICT PROHIBITION: Exclude internal sprint reviews, mentoring syncs, or chapter meetings
-  const publicEvents = GDG_EVENTS.filter((evt) => {
-    const isInternal =
-      evt.type === 'Mentoring Sync' ||
-      evt.title?.toLowerCase().includes('sprint review') ||
-      evt.title?.toLowerCase().includes('mentor-mentee');
-    return !isInternal;
-  });
+  useEffect(() => {
+    let active = true;
+    const loadEvents = async () => {
+      const data = await eventService.getEvents();
+      if (active) setEvents(data);
+    };
+    loadEvents();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const filteredEvents = publicEvents.filter((evt) => {
+  const filteredEvents = events.filter((evt) => {
     if (filterType !== 'ALL' && evt.type !== filterType) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -31,11 +36,12 @@ export const CampusCalendar = () => {
     return true;
   });
 
-  const handleToggleRsvp = (id) => {
-    setRsvpStates((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+  const handleToggleRsvp = async (event) => {
+    if (!currentUser) return;
+    const res = await eventService.toggleRsvp(event.id, event.is_registered);
+    if (res.success && res.event) {
+      setEvents((prev) => prev.map((item) => (item.id === event.id ? res.event : item)));
+    }
   };
 
   const categories = ['ALL', 'Workshop', 'Conference', 'Masterclass'];
@@ -92,8 +98,8 @@ export const CampusCalendar = () => {
         {/* Filtered Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
           {filteredEvents.map((event) => {
-            const isRsvpd = Boolean(rsvpStates[event.id]);
-            const currentRsvpCount = (event.rsvpCount || 0) + (isRsvpd ? 1 : 0);
+            const isRsvpd = Boolean(event.is_registered);
+            const currentRsvpCount = event.rsvpCount || 0;
 
             return (
               <div
@@ -149,7 +155,7 @@ export const CampusCalendar = () => {
                     pill
                     variant={isRsvpd ? 'outline' : 'primary'}
                     icon={isRsvpd ? CheckCircle2 : null}
-                    onClick={() => handleToggleRsvp(event.id)}
+                    onClick={() => handleToggleRsvp(event)}
                   >
                     {isRsvpd ? 'RSVP Confirmed' : 'RSVP Now'}
                   </Button>

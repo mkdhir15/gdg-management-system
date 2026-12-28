@@ -1,17 +1,9 @@
-/**
- * realApi.js - Live Django Backend API Connector & Normalization Layer
- * Connects the React frontend to Django function-based views via the Vite proxy (/api).
- * Automatically handles HttpOnly session cookies, CSRF tokens, and key normalization.
- */
-
-// Helper to get CSRF token from document.cookie
 export function getCsrfToken() {
   if (typeof document === 'undefined') return '';
   const match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
   return match ? decodeURIComponent(match[1]) : '';
 }
 
-// Ensures CSRF cookie is initialized
 export async function ensureCsrf() {
   const token = getCsrfToken();
   if (!token) {
@@ -24,13 +16,10 @@ export async function ensureCsrf() {
   return getCsrfToken();
 }
 
-/**
- * Standard fetch wrapper with credentials and CSRF protection
- */
 export async function fetchApi(endpoint, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const headers = {
-    'Accept': 'application/json',
+    Accept: 'application/json',
     ...(options.headers || {}),
   };
 
@@ -51,16 +40,22 @@ export async function fetchApi(endpoint, options = {}) {
     credentials: 'include',
   });
 
-  const contentType = response.headers.get('content-type') || '';
-  let data = null;
-  if (contentType.includes('application/json')) {
-    data = await response.json();
-  } else {
-    data = await response.text();
+  if (response.status === 204) {
+    return null;
   }
 
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json')
+    ? await response.json()
+    : await response.text();
+
   if (!response.ok) {
-    const errorMsg = (data && data.error) || (data && data.detail) || `Request failed with status ${response.status}`;
+    const errorMsg =
+      (data && data.error) ||
+      (data && data.detail) ||
+      (response.status >= 502
+        ? `Backend server is unreachable (${response.status}). Make sure Django is running on http://127.0.0.1:8000.`
+        : `Request failed with status ${response.status}`);
     const err = new Error(errorMsg);
     err.status = response.status;
     err.data = data;
@@ -70,31 +65,35 @@ export async function fetchApi(endpoint, options = {}) {
   return data;
 }
 
-// ============================================================================
-// RESPONSE NORMALIZATION ADAPTERS (Django snake_case -> React UI camelCase)
-// ============================================================================
-
 export function adaptUser(u) {
   if (!u) return null;
-  const fullName = u.name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || 'GDG Member';
+  const fullName =
+    u.name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email || 'GDG Member';
+  const avatarUrl = u.profile_image || u.profileImage || u.avatar || null;
+  const domainName = u.domain || u.track || '';
   return {
     id: u.id,
     name: fullName,
     email: u.email || '',
     role: (u.role || 'MENTEE').toUpperCase(),
-    domain: u.domain || u.track || 'General',
-    track: u.domain || u.track || 'General',
-    department: u.department || 'B.Tech CSE',
-    avatar: u.avatar || u.profileImage || u.profile_image || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(fullName)}`,
-    profileImage: u.avatar || u.profileImage || null,
-    mustChangePassword: Boolean(u.must_change_password || u.mustChangePassword),
+    domain: domainName,
+    domainName,
+    domainId: u.domain_id || null,
+    track: domainName ? `${domainName} Track` : '',
+    department: u.department || '',
+    bio: u.bio || '',
+    avatar: avatarUrl,
+    profileImage: avatarUrl,
+    profile_image: avatarUrl,
+    mustChangePassword: Boolean(u.must_change_password ?? u.mustChangePassword),
     status: u.is_active !== false ? 'Active' : 'Inactive',
-    joinedDate: u.created_at ? u.created_at.split('T')[0] : new Date().toISOString().split('T')[0],
+    joinedDate: u.created_at ? u.created_at.split('T')[0] : '',
   };
 }
 
 export function adaptTask(t) {
   if (!t) return null;
+  const domainName = t.domain?.name || '';
   return {
     id: t.id,
     title: t.title,
@@ -102,50 +101,69 @@ export function adaptTask(t) {
     brief: t.brief || '',
     status: t.status_label || t.status || 'Not Started',
     statusCode: t.status || 'NOT_STARTED',
+    priority: t.priority_label || t.priority || 'Medium',
     assignedTo: t.mentee?.name || '',
     assignedToId: t.mentee?.id,
     mentor: t.created_by?.name || '',
     mentorId: t.created_by?.id,
-    domain: t.domain?.name || 'All Tracks',
+    domain: domainName,
+    domainName,
+    domainId: t.domain?.id || null,
+    projectId: t.project_id || null,
     dueDate: t.due_date || '',
-    tags: Array.isArray(t.tags) ? t.tags : (t.tags ? t.tags.split(',') : []),
-    createdAt: t.created_at,
+    deadline: t.due_date || '',
+    tags: Array.isArray(t.tags) ? t.tags : t.tags ? t.tags.split(',').map((s) => s.trim()) : [],
+    createdAt: t.created_at || '',
   };
 }
 
 export function adaptSubmission(s) {
   if (!s) return null;
+  const submittedDate = s.created_at ? s.created_at.split('T')[0] : '';
   return {
     id: s.id,
     taskId: s.task_id,
     taskTitle: s.task_title || 'Assigned Milestone',
     submittedBy: s.submitted_by?.name || '',
     submittedById: s.submitted_by?.id,
+    menteeName: s.submitted_by?.name || '',
+    menteeId: s.submitted_by?.id,
     link: s.link || '',
+    repoUrl: s.link || '',
     note: s.note || '',
+    notes: s.note || '',
     status: s.status_label || s.status || 'Submitted',
+    statusCode: s.status || 'SUBMITTED',
     score: s.score,
     mentorFeedback: s.mentor_feedback || '',
     reviewedBy: s.reviewed_by?.name || '',
-    reviewedAt: s.reviewed_at,
-    submittedDate: s.created_at ? s.created_at.split('T')[0] : '',
+    mentorName: s.reviewed_by?.name || '',
+    reviewedAt: s.reviewed_at || '',
+    submittedDate,
+    submittedAt: submittedDate,
   };
 }
 
 export function adaptProject(p) {
   if (!p) return null;
+  const domainName = p.domain?.name || '';
   return {
     id: p.id,
     title: p.title,
+    name: p.title,
     description: p.description || '',
     progress: p.progress || 0,
     status: p.status_label || p.status || 'Active',
-    domain: p.domain?.name || 'General',
-    mentor: p.mentor?.name || 'Chapter Mentors',
-    mentorId: p.mentor?.id,
+    domain: domainName,
+    domainName,
+    domainId: p.domain?.id || null,
+    mentor: p.mentor?.name || '',
+    mentorId: p.mentor?.id || null,
     mentees: Array.isArray(p.mentees) ? p.mentees.map((m) => m.name || m) : [],
-    techStack: p.tech_stack ? p.tech_stack.split(',').map((s) => s.trim()) : [],
+    techStack: p.tech_stack ? p.tech_stack.split(',').map((s) => s.trim()).filter(Boolean) : [],
     repoUrl: p.repo_url || '',
+    githubUrl: p.repo_url || '',
+    deadline: p.deadline || '',
   };
 }
 
@@ -156,8 +174,8 @@ export function adaptTopic(t) {
     title: t.title,
     description: t.description || '',
     weekNumber: t.week_number || 1,
-    domainId: t.domain?.id,
-    domain: t.domain?.name || 'General',
+    domainId: t.domain?.id || null,
+    domain: t.domain?.name || '',
     mentor: t.mentor?.name || '',
     resources: t.resources || '',
   };
@@ -166,19 +184,25 @@ export function adaptTopic(t) {
 export function adaptMeeting(m) {
   if (!m) return null;
   const startsAt = m.starts_at || '';
+  const participantNames = Array.isArray(m.participants)
+    ? m.participants.map((p) => p.name || p)
+    : [];
   return {
     id: m.id,
     title: m.title,
     description: m.description || '',
+    startsAt,
     date: startsAt ? startsAt.split('T')[0] : '',
-    time: startsAt && startsAt.includes('T') ? startsAt.split('T')[1].substring(0, 5) : '14:00',
+    time: startsAt && startsAt.includes('T') ? startsAt.split('T')[1].substring(0, 5) : '',
     meetUrl: m.meetUrl || m.meeting_link || '',
     domain: m.domain?.name || 'All Tracks',
-    targetType: m.target_type || 'ALL',
+    domainId: m.domain?.id || null,
+    targetType: m.target_type || 'DOMAIN',
     status: m.status_label || m.status || 'Scheduled',
     organizer: m.created_by?.name || '',
-    organizerId: m.created_by?.id,
-    attendees: Array.isArray(m.participants) ? m.participants.map((p) => p.name || p) : [],
+    organizerId: m.created_by?.id || null,
+    attendees: participantNames,
+    attendeeMenteeNames: participantNames,
   };
 }
 
@@ -190,14 +214,17 @@ export function adaptEvent(e) {
     description: e.description || '',
     type: e.type || e.event_type || 'Workshop',
     date: e.date || (e.starts_at ? e.starts_at.split('T')[0] : ''),
-    time: e.time || (e.starts_at && e.starts_at.includes('T') ? e.starts_at.split('T')[1].substring(0, 5) : '14:00'),
-    location: e.location || 'MMDU Campus',
+    time:
+      e.time ||
+      (e.starts_at && e.starts_at.includes('T') ? e.starts_at.split('T')[1].substring(0, 5) : ''),
+    location: e.location || '',
     mode: e.mode || 'In-Person',
-    speaker: e.speaker || 'Chapter Mentors',
-    rsvpCount: e.rsvpCount || 0,
-    capacity: e.capacity || 150,
+    speaker: e.speaker || '',
+    rsvpCount: e.rsvpCount ?? e.rsvp_count ?? 0,
+    capacity: e.capacity ?? 150,
     status: e.status || 'Upcoming',
-    tags: Array.isArray(e.tags) ? e.tags : (e.tags ? e.tags.split(',') : []),
+    tags: Array.isArray(e.tags) ? e.tags : e.tags ? e.tags.split(',').map((s) => s.trim()) : [],
+    isPublic: e.is_public !== false,
     is_registered: Boolean(e.is_registered),
   };
 }
@@ -227,9 +254,9 @@ export function adaptComplaint(c) {
     description: c.description || '',
     priority: c.priority || 'Medium',
     status: c.status || 'Pending',
-    resolutionNotes: c.resolutionNotes || '',
-    domain: c.domain?.name || 'General',
-    submittedBy: c.submittedBy || c.created_by?.name || 'Anonymous Member',
+    resolutionNotes: c.resolutionNotes || c.resolution_notes || '',
+    domain: c.domain?.name || '',
+    submittedBy: c.submittedBy || c.created_by?.name || '',
     date: c.date || (c.created_at ? c.created_at.split('T')[0] : ''),
   };
 }

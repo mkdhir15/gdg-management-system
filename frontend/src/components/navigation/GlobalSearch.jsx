@@ -10,60 +10,83 @@ import {
   Calendar,
   Megaphone,
   ArrowRight,
-  Sparkles,
-  Command,
 } from 'lucide-react';
+import { ROLES } from '../../data/roles';
 import {
-  ALL_GDG_USERS as GDG_USERS,
-  GDG_PROJECTS,
-  GDG_TASKS,
-  GDG_EVENTS,
-  GDG_ANNOUNCEMENTS,
-  MOCK_ROLES,
-} from '../../data/gdgData';
+  userService,
+  projectService,
+  taskService,
+  eventService,
+  announcementService,
+} from '../../services/api';
 
 export const GlobalSearch = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [searchData, setSearchData] = useState({
+    users: [],
+    projects: [],
+    tasks: [],
+    events: [],
+    announcements: [],
+  });
   const { role } = useAuth();
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
+    let active = true;
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
       document.body.style.overflow = 'hidden';
+
+      const loadAll = async () => {
+        const canFetchUsers = role === ROLES.ADMIN || role === ROLES.LEAD;
+        const [users, projects, tasks, events, announcements] = await Promise.all([
+          canFetchUsers ? userService.getUsers() : Promise.resolve([]),
+          projectService.getProjects(),
+          taskService.getTasks(),
+          eventService.getEvents(),
+          announcementService.getAnnouncements(),
+        ]);
+        if (active) {
+          setSearchData({ users, projects, tasks, events, announcements });
+        }
+      };
+      loadAll();
     } else {
       document.body.style.overflow = '';
       setQuery('');
       setSelectedIndex(0);
     }
-  }, [isOpen]);
+    return () => {
+      active = false;
+    };
+  }, [isOpen, role]);
 
-  // Search Results
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
 
     const items = [];
+    const rolePrefix = (role || ROLES.MENTEE).toLowerCase();
 
-    // 1. Search Users
-    GDG_USERS.forEach((u) => {
-      const matchName = u.name.toLowerCase().includes(q);
+    searchData.users.forEach((u) => {
+      const matchName = u.name?.toLowerCase().includes(q);
       const matchDomain = u.domainName?.toLowerCase().includes(q);
-      const matchRole = u.role.toLowerCase().includes(q);
+      const matchRole = u.role?.toLowerCase().includes(q);
 
       if (matchName || matchDomain || matchRole) {
         let route = '/admin/users';
-        if (role === MOCK_ROLES.LEAD) route = u.role === MOCK_ROLES.MENTOR ? '/lead/mentors' : '/lead/mentees';
-        if (role === MOCK_ROLES.MENTOR) route = '/mentor/mentees';
-        if (role === MOCK_ROLES.MENTEE) route = '/mentee/mentor';
+        if (role === ROLES.LEAD) route = u.role === ROLES.MENTOR ? '/lead/mentors' : '/lead/mentees';
+        if (role === ROLES.MENTOR) route = '/mentor/mentees';
+        if (role === ROLES.MENTEE) route = '/mentee/mentor';
 
         items.push({
           id: u.id,
           type: 'User',
           title: u.name,
-          subtitle: `${u.role} • ${u.domainName || 'Core Team'}`,
+          subtitle: `${u.role}${u.domainName ? ` • ${u.domainName}` : ''}`,
           category: u.role,
           route,
           icon: User,
@@ -71,19 +94,18 @@ export const GlobalSearch = ({ isOpen, onClose }) => {
       }
     });
 
-    // 2. Search Projects
-    GDG_PROJECTS.forEach((p) => {
-      if (p.name.toLowerCase().includes(q) || p.domainName.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)) {
-        let route = '/admin/projects';
-        if (role === MOCK_ROLES.LEAD) route = '/lead/projects';
-        if (role === MOCK_ROLES.MENTOR) route = '/mentor/projects';
-        if (role === MOCK_ROLES.MENTEE) route = '/mentee/projects';
-
+    searchData.projects.forEach((p) => {
+      if (
+        p.title?.toLowerCase().includes(q) ||
+        p.domainName?.toLowerCase().includes(q) ||
+        p.description?.toLowerCase().includes(q)
+      ) {
+        let route = `/${rolePrefix}/projects`;
         items.push({
           id: p.id,
           type: 'Project',
-          title: p.name,
-          subtitle: `${p.domainName} • ${p.status}`,
+          title: p.title,
+          subtitle: `${p.domainName || 'Chapter'} • ${p.status}`,
           category: 'Project',
           route,
           icon: FolderGit2,
@@ -91,18 +113,21 @@ export const GlobalSearch = ({ isOpen, onClose }) => {
       }
     });
 
-    // 3. Search Tasks
-    GDG_TASKS.forEach((t) => {
-      if (t.title.toLowerCase().includes(q) || t.domainName?.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q)) {
+    searchData.tasks.forEach((t) => {
+      if (
+        t.title?.toLowerCase().includes(q) ||
+        t.domainName?.toLowerCase().includes(q) ||
+        t.description?.toLowerCase().includes(q)
+      ) {
         let route = '/admin/dashboard';
-        if (role === MOCK_ROLES.MENTOR) route = '/mentor/tasks';
-        if (role === MOCK_ROLES.MENTEE) route = '/mentee/tasks';
+        if (role === ROLES.MENTOR) route = '/mentor/tasks';
+        if (role === ROLES.MENTEE) route = '/mentee/tasks';
 
         items.push({
           id: t.id,
           type: 'Task',
           title: t.title,
-          subtitle: `${t.domainName} • Due: ${t.deadline} (${t.status})`,
+          subtitle: `${t.domainName || 'Track'} • ${t.status}`,
           category: 'Task',
           route,
           icon: CheckSquare,
@@ -110,40 +135,44 @@ export const GlobalSearch = ({ isOpen, onClose }) => {
       }
     });
 
-    // 4. Search Events
-    GDG_EVENTS.forEach((e) => {
-      if (e.title.toLowerCase().includes(q) || e.location?.toLowerCase().includes(q) || e.description?.toLowerCase().includes(q)) {
-        let route = `/${role.toLowerCase()}/events`;
+    searchData.events.forEach((e) => {
+      if (
+        e.title?.toLowerCase().includes(q) ||
+        e.location?.toLowerCase().includes(q) ||
+        e.description?.toLowerCase().includes(q)
+      ) {
         items.push({
           id: e.id,
           type: 'Event',
           title: e.title,
-          subtitle: `${e.date} • ${e.location} • ${e.mode}`,
+          subtitle: `${e.date} • ${e.location}`,
           category: 'Event',
-          route,
+          route: `/${rolePrefix}/events`,
           icon: Calendar,
         });
       }
     });
 
-    // 5. Search Announcements
-    GDG_ANNOUNCEMENTS.forEach((a) => {
-      if (a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q) || a.author.toLowerCase().includes(q)) {
-        let route = `/${role.toLowerCase()}/announcements`;
+    searchData.announcements.forEach((a) => {
+      if (
+        a.title?.toLowerCase().includes(q) ||
+        a.content?.toLowerCase().includes(q) ||
+        a.author?.toLowerCase().includes(q)
+      ) {
         items.push({
           id: a.id,
           type: 'Announcement',
           title: a.title,
           subtitle: `By ${a.author} • ${a.date}`,
           category: 'Announcement',
-          route,
+          route: `/${rolePrefix}/announcements`,
           icon: Megaphone,
         });
       }
     });
 
     return items.slice(0, 10);
-  }, [query, role]);
+  }, [query, role, searchData]);
 
   const handleSelect = (item) => {
     if (!item) return;
@@ -179,7 +208,6 @@ export const GlobalSearch = ({ isOpen, onClose }) => {
       aria-label="Global search dialog"
     >
       <div className="bg-white dark:bg-[#131b2a] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl overflow-hidden animate-in zoom-in-95 duration-150">
-        {/* Search Input Bar */}
         <div className="relative flex items-center px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
           <Search className="w-5 h-5 text-slate-400 shrink-0 mr-3" />
           <input
@@ -209,26 +237,10 @@ export const GlobalSearch = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* Results / Suggestions Container */}
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {query.trim() === '' ? (
-            <div className="p-4">
-              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
-                Suggested Searches
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {['Harshit', 'Vanshika', 'Web Development', 'Campus Connect', 'Solution Challenge', 'Cloud Study'].map(
-                  (suggestion) => (
-                    <button
-                      key={suggestion}
-                      onClick={() => setQuery(suggestion)}
-                      className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-[#1a73e8] dark:hover:bg-blue-900/30 dark:hover:text-[#8ab4f8] transition-colors"
-                    >
-                      {suggestion}
-                    </button>
-                  )
-                )}
-              </div>
+            <div className="p-4 text-xs text-slate-500 dark:text-slate-400">
+              Type to search across your live workspace records.
             </div>
           ) : results.length === 0 ? (
             <div className="py-12 text-center">
@@ -239,7 +251,7 @@ export const GlobalSearch = ({ isOpen, onClose }) => {
                 No matching results found
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                We couldn't find anything matching "{query}". Try checking the spelling or searching for a person or project name.
+                No records matched "{query}".
               </p>
             </div>
           ) : (
@@ -290,7 +302,6 @@ export const GlobalSearch = ({ isOpen, onClose }) => {
           )}
         </div>
 
-        {/* Footer shortcuts */}
         <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-850/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-3">
             <span>

@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Unauthorized } from '../../pages/Error/Unauthorized';
-import { MOCK_ROLES } from '../../data/gdgData';
+import { ROLES } from '../../data/roles';
 
 export const ProtectedRoute = ({ allowedRoles = [] }) => {
   const { currentUser, role, loading } = useAuth();
@@ -21,7 +21,7 @@ export const ProtectedRoute = ({ allowedRoles = [] }) => {
   }
 
   // Admin has universal inspection rights across all portals
-  if (role === MOCK_ROLES.ADMIN) {
+  if (role === ROLES.ADMIN) {
     return <Outlet />;
   }
 

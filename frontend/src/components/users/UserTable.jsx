@@ -1,14 +1,14 @@
 import React from 'react';
 import { Badge } from '../common/Badge';
 import { Mail, Calendar, UserCheck } from 'lucide-react';
-import { MOCK_ROLES } from '../../services/mockData';
+import { ROLES } from '../../data/roles';
 import { ProfileAvatar } from '../common/ProfileAvatar';
 
 const ROLE_BADGE = {
-  [MOCK_ROLES.ADMIN]: { variant: 'blue', text: 'Admin' },
-  [MOCK_ROLES.LEAD]: { variant: 'yellow', text: 'Lead' },
-  [MOCK_ROLES.MENTOR]: { variant: 'green', text: 'Mentor' },
-  [MOCK_ROLES.MENTEE]: { variant: 'purple', text: 'Mentee' },
+  [ROLES.ADMIN]: { variant: 'blue', text: 'Admin' },
+  [ROLES.LEAD]: { variant: 'yellow', text: 'Lead' },
+  [ROLES.MENTOR]: { variant: 'green', text: 'Mentor' },
+  [ROLES.MENTEE]: { variant: 'purple', text: 'Mentee' },
 };
 
 export const UserTable = ({ users, onSelectUser }) => {
@@ -79,16 +79,18 @@ export const UserTable = ({ users, onSelectUser }) => {
                   </span>
                 </td>
                 <td className="px-4 py-3.5 whitespace-nowrap">
-                  {user.role === MOCK_ROLES.MENTEE ? (
+                  {user.role === ROLES.MENTEE ? (
                     <div>
                       <span className="text-slate-800 dark:text-slate-200 font-medium block text-xs">
-                        {user.domain || user.track}
+                        {user.domain || user.track || 'Member'}
                       </span>
-                      <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                        Mentor: {user.mentorName}
-                      </span>
+                      {user.mentorName && (
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                          Mentor: {user.mentorName}
+                        </span>
+                      )}
                     </div>
-                  ) : user.role === MOCK_ROLES.MENTOR ? (
+                  ) : user.role === ROLES.MENTOR ? (
                     <div>
                       <span className="text-slate-800 dark:text-slate-200 font-medium block text-xs">
                         {user.domain} Track

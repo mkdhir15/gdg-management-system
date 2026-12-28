@@ -5,37 +5,34 @@ import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CreateTaskModal } from '../../components/tasks/CreateTaskModal';
 import { useAuth } from '../../context/AuthContext';
-import { taskService } from '../../services/api';
-import { GDG_MENTORS, GDG_MENTEES } from '../../data/gdgData';
+import { taskService, userService } from '../../services/api';
 import { Plus, CheckSquare, Search } from 'lucide-react';
 
 export const MentorTasks = () => {
   const { currentUser } = useAuth();
-  const mentor =
-    GDG_MENTORS.find(
-      (m) => m.id === currentUser?.id || m.name.toLowerCase() === currentUser?.name?.toLowerCase()
-    ) || GDG_MENTORS[0];
-
   const [tasks, setTasks] = useState([]);
+  const [myMentees, setMyMentees] = useState([]);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Mentees assigned to this specific mentor
-  const myMentees = GDG_MENTEES.filter(
-    (m) =>
-      m.mentorId === mentor.id ||
-      m.mentorName === mentor.name ||
-      (mentor.assignedMenteeIds && mentor.assignedMenteeIds.includes(m.id))
-  );
-
   useEffect(() => {
+    let active = true;
     const load = async () => {
-      const data = await taskService.getTasks({ mentorId: mentor.id, mentorName: mentor.name });
-      setTasks(data);
+      const [taskList, menteeList] = await Promise.all([
+        taskService.getTasks(),
+        userService.getMentees(),
+      ]);
+      if (active) {
+        setTasks(taskList);
+        setMyMentees(menteeList);
+      }
     };
     load();
-  }, [mentor.id, mentor.name]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleTaskCreated = (newTask) => {
     setTasks((prev) => [newTask, ...prev]);
@@ -57,8 +54,8 @@ export const MentorTasks = () => {
   return (
     <div className="space-y-6">
       <DashboardHeader
-        title={`Sprint Tasks • ${mentor.name}'s Mentees`}
-        subtitle={`Deliverables and code review milestones for the ${mentor.domain} Track.`}
+        title={`Sprint Tasks • ${currentUser?.name || 'Mentor'}`}
+        subtitle="Deliverables and code review milestones for your assigned mentees."
         actions={
           <Button size="sm" icon={Plus} onClick={() => setIsModalOpen(true)}>
             Assign New Task
@@ -66,7 +63,6 @@ export const MentorTasks = () => {
         }
       />
 
-      {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#111827] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 transition-colors">
         <div className="relative flex-1 max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -80,7 +76,7 @@ export const MentorTasks = () => {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          {['ALL', 'In Progress', 'Under Review', 'Completed', 'Approved'].map((status) => (
+          {['ALL', 'Not Started', 'In Progress', 'Submitted', 'Approved'].map((status) => (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
@@ -96,36 +92,24 @@ export const MentorTasks = () => {
         </div>
       </div>
 
-      {/* Task Grid or Empty State */}
       {filteredTasks.length === 0 ? (
         <EmptyState
           icon={CheckSquare}
           title="No tasks found"
-          description={
-            search || filterStatus !== 'ALL'
-              ? 'No tasks match your selected filter criteria.'
-              : `No sprint deliverables assigned yet for ${mentor.domain}.`
-          }
-          action={
-            <Button size="sm" icon={Plus} onClick={() => setIsModalOpen(true)}>
-              Assign First Task
-            </Button>
-          }
+          description="Create a task for one of your assigned mentees to get started."
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredTasks.map((task) => (
-            <TaskCard key={task.id} task={task} role="MENTOR" />
+            <TaskCard key={task.id} task={task} />
           ))}
         </div>
       )}
 
-      {/* Create Task Modal */}
       <CreateTaskModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onTaskCreated={handleTaskCreated}
-        mentorDomain={mentor.domain}
         defaultAssignees={myMentees}
       />
     </div>

@@ -1,45 +1,44 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '../services/api';
-import { MOCK_ROLES, CURRENT_USER_PROFILES } from '../services/mockData';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState(() => authService.getCurrentUser());
+  const [currentUser, setCurrentUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Sync session on mount
   useEffect(() => {
-    const user = authService.getCurrentUser();
-    if (user) {
-      setCurrentUser(user);
-    }
+    let active = true;
+    const loadSession = async () => {
+      try {
+        const user = await authService.fetchCurrentUser();
+        if (active) {
+          setCurrentUser(user);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+    loadSession();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const login = async ({ email, password, role, accountId }) => {
+  const login = async ({ email, password }) => {
     setIsLoading(true);
     try {
-      const res = await authService.login({ email, password, role, accountId });
-      if (res.success) {
+      const res = await authService.login({ email, password });
+      if (res.success && res.user) {
         setCurrentUser(res.user);
-        return res;
       }
+      return res;
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const switchAccount = (accountId) => {
-    const updatedUser = authService.switchAccount(accountId);
-    setCurrentUser(updatedUser);
-    return updatedUser;
-  };
-
-  const switchRole = (role) => {
-    const roleKey = (role || '').toUpperCase();
-    const updatedUser = authService.switchRole(roleKey);
-    setCurrentUser(updatedUser);
-    return updatedUser;
   };
 
   const logout = async () => {
@@ -52,26 +51,21 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const updateProfileImage = (imageUrl) => {
-    const updated = authService.updateProfileImage(imageUrl);
-    if (updated) {
-      setCurrentUser({ ...updated });
-    } else if (currentUser) {
-      setCurrentUser((prev) => ({
-        ...prev,
-        profileImage: imageUrl,
-        avatar: imageUrl,
-        profile_image: imageUrl,
-      }));
+  const updateProfileImage = async (imageUrl) => {
+    try {
+      const updated = await authService.updateProfileImage(imageUrl);
+      if (updated) {
+        setCurrentUser(updated);
+      }
+      return updated;
+    } catch {
+      return null;
     }
   };
 
-  const loginAsDevUser = (role) => {
-    if (!import.meta.env.DEV) return null;
-    const user = authService.loginAsDevUser(role);
-    if (user) {
-      setCurrentUser(user);
-    }
+  const refreshUser = async () => {
+    const user = await authService.fetchCurrentUser();
+    setCurrentUser(user);
     return user;
   };
 
@@ -79,15 +73,14 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider
       value={{
         currentUser,
-        role: currentUser?.role || MOCK_ROLES.ADMIN,
-        currentRole: (currentUser?.role || 'admin').toLowerCase(),
-        login,
-        loginAsDevUser,
-        switchRole,
-        switchAccount,
-        updateProfileImage,
-        logout,
+        role: currentUser?.role || null,
+        currentRole: (currentUser?.role || '').toLowerCase(),
+        loading,
         isLoading,
+        login,
+        logout,
+        updateProfileImage,
+        refreshUser,
       }}
     >
       {children}

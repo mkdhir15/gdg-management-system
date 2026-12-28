@@ -16,29 +16,29 @@ import {
   ArrowRight,
   Zap,
 } from 'lucide-react';
-import { MOCK_ROLES } from '../../data/gdgData';
+import { ROLES } from '../../data/roles';
 
 const ACTIONS_CONFIG = {
-  [MOCK_ROLES.ADMIN]: [
+  [ROLES.ADMIN]: [
     { label: 'Add User', desc: 'Register student or lead', path: '/admin/users', icon: UserPlus, color: 'blue' },
     { label: 'Assign Mentor', desc: 'Match mentees to tracks', path: '/admin/assignments', icon: GraduationCap, color: 'green' },
     { label: 'Create Event', desc: 'Schedule GDG session', path: '/admin/events', icon: Calendar, color: 'yellow' },
     { label: 'Publish Announcement', desc: 'Broadcast to chapter', path: '/admin/announcements', icon: Megaphone, color: 'purple' },
   ],
-  [MOCK_ROLES.LEAD]: [
+  [ROLES.LEAD]: [
     { label: 'View Mentors', desc: 'Track mentors & capacity', path: '/lead/mentors', icon: GraduationCap, color: 'blue' },
-    { label: 'View Mentees', desc: 'Roster across 4 domains', path: '/lead/mentees', icon: Sparkles, color: 'green' },
+    { label: 'View Mentees', desc: 'Roster across domains', path: '/lead/mentees', icon: Sparkles, color: 'green' },
     { label: 'Review Projects', desc: 'Sprint status & milestones', path: '/lead/projects', icon: FolderGit2, color: 'yellow' },
     { label: 'Broadcast Update', desc: 'Post sprint announcement', path: '/lead/announcements', icon: Megaphone, color: 'purple' },
   ],
-  [MOCK_ROLES.MENTOR]: [
+  [ROLES.MENTOR]: [
     { label: 'Create Task', desc: 'Assign sprint deliverables', path: '/mentor/tasks', icon: CheckSquare, color: 'blue' },
-    { label: 'Review Submissions', desc: '3 pending mentee PRs', path: '/mentor/submissions', icon: FileCheck2, color: 'green', badge: '3' },
+    { label: 'Review Submissions', desc: 'Inspect mentee PRs', path: '/mentor/submissions', icon: FileCheck2, color: 'green' },
     { label: 'Give Feedback', desc: 'Review mentee progress', path: '/mentor/feedback', icon: MessageSquareQuote, color: 'purple' },
     { label: 'Add Syllabus Topic', desc: 'Curate learning material', path: '/mentor/topics', icon: BookOpen, color: 'yellow' },
   ],
-  [MOCK_ROLES.MENTEE]: [
-    { label: 'View Tasks', desc: 'Check sprint deliverables', path: '/mentee/tasks', icon: CheckSquare, color: 'blue', badge: 'Active' },
+  [ROLES.MENTEE]: [
+    { label: 'View Tasks', desc: 'Check sprint deliverables', path: '/mentee/tasks', icon: CheckSquare, color: 'blue' },
     { label: 'Submit Work', desc: 'Turn in milestone PR', path: '/mentee/submissions', icon: FileCheck2, color: 'green' },
     { label: 'View Feedback', desc: 'Read mentor reviews', path: '/mentee/feedback', icon: MessageSquareQuote, color: 'purple' },
     { label: 'Contact Mentor', desc: '1-on-1 guidance & sync', path: '/mentee/mentor', icon: GraduationCap, color: 'yellow' },
@@ -54,7 +54,7 @@ const COLOR_MAP = {
 
 export const QuickActions = ({ role }) => {
   const navigate = useNavigate();
-  const actions = ACTIONS_CONFIG[role] || ACTIONS_CONFIG[MOCK_ROLES.ADMIN];
+  const actions = ACTIONS_CONFIG[role] || ACTIONS_CONFIG[ROLES.MENTEE];
 
   return (
     <div className="bg-white dark:bg-[#131b2a] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs">

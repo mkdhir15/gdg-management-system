@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { LandingLayout } from '../../layouts/LandingLayout';
 import { PortalCoverageStrip } from '../../components/landing/PortalCoverageStrip';
@@ -18,63 +18,25 @@ import {
   Layers,
   Sparkles,
 } from 'lucide-react';
-import { GDG_EVENTS } from '../../data/gdgData';
-import { TwitterX, YouTube, Instagram, LinkedIn, Github } from '../../components/common/Icons';
+import { eventService } from '../../services/api';
 
 export const Landing = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [previewEvents, setPreviewEvents] = useState([]);
 
-  // Curated 3 flagship campus events
-  const previewEvents = GDG_EVENTS.slice(0, 3);
-
-  // Official Social Channels from gdgocmmdu.org with authentic brand marks
-  const socialLinks = [
-    {
-      name: 'X (formerly Twitter)',
-      url: 'https://x.com/gdsc_mmdu',
-      handle: '@gdsc_mmdu',
-      icon: TwitterX,
-      iconColor: 'text-zinc-900 dark:text-white',
-      accentBg: 'bg-zinc-100 dark:bg-zinc-800/80',
-      hoverBorder: 'hover:border-zinc-400 dark:hover:border-zinc-600',
-    },
-    {
-      name: 'Instagram',
-      url: 'https://instagram.com/gdg_on_campus_mmdu',
-      handle: '@gdg_on_campus_mmdu',
-      icon: Instagram,
-      iconColor: 'text-[#E4405F]',
-      accentBg: 'bg-rose-50 dark:bg-rose-950/30',
-      hoverBorder: 'hover:border-[#E4405F]/50',
-    },
-    {
-      name: 'LinkedIn',
-      url: 'https://www.linkedin.com/company/79700754',
-      handle: 'GDG on Campus MMDU',
-      icon: LinkedIn,
-      iconColor: 'text-[#0A66C2]',
-      accentBg: 'bg-blue-50 dark:bg-blue-950/30',
-      hoverBorder: 'hover:border-[#0A66C2]/50',
-    },
-    {
-      name: 'YouTube',
-      url: 'https://www.youtube.com/@gdgmmdu',
-      handle: '@gdgmmdu',
-      icon: YouTube,
-      iconColor: 'text-[#FF0000]',
-      accentBg: 'bg-red-50 dark:bg-red-950/30',
-      hoverBorder: 'hover:border-[#FF0000]/50',
-    },
-    {
-      name: 'GitHub',
-      url: 'https://github.com/Developer-Student-Clubs-MMDU',
-      handle: 'Developer-Student-Clubs-MMDU',
-      icon: Github,
-      iconColor: 'text-zinc-900 dark:text-white',
-      accentBg: 'bg-zinc-100 dark:bg-zinc-800/80',
-      hoverBorder: 'hover:border-zinc-400 dark:hover:border-zinc-600',
-    },
-  ];
+  useEffect(() => {
+    let active = true;
+    const loadEvents = async () => {
+      const data = await eventService.getEvents();
+      if (active) {
+        setPreviewEvents(data.slice(0, 3));
+      }
+    };
+    loadEvents();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <LandingLayout>
@@ -322,6 +284,11 @@ export const Landing = () => {
           </div>
 
           {/* 3 Clean Event Rows/Cards */}
+          {previewEvents.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-white dark:bg-[#121212] border border-zinc-200 dark:border-zinc-800 text-center text-sm text-zinc-500 dark:text-zinc-400">
+              No public campus events scheduled right now. Check back soon.
+            </div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             {previewEvents.map((event) => (
               <div
@@ -373,6 +340,7 @@ export const Landing = () => {
               </div>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -462,63 +430,20 @@ export const Landing = () => {
               </div>
             </div>
 
-            {/* Right 6 Cols: Official Channels */}
+            {/* Right 6 Cols: Portal Access */}
             <div className="lg:col-span-6 space-y-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Official Channels
-                </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Follow campus notices, workshop announcements, and technical updates.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {socialLinks.map((channel) => {
-                  const BrandIcon = channel.icon;
-                  return (
-                    <a
-                      key={channel.name}
-                      href={channel.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Official GDG MMDU ${channel.name} channel: ${channel.handle}`}
-                      className={`group p-3.5 rounded-xl bg-white dark:bg-[#121212] border border-zinc-200 dark:border-zinc-800 ${channel.hoverBorder} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] transition-all flex items-center justify-between text-xs`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={`w-9 h-9 rounded-lg ${channel.accentBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}
-                        >
-                          <BrandIcon className={`w-4 h-4 ${channel.iconColor}`} />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 dark:text-white group-hover:text-[#4285F4] transition-colors truncate">
-                            {channel.name}
-                          </p>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate max-w-[140px]">
-                            {channel.handle}
-                          </p>
-                        </div>
-                      </div>
-                      <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 shrink-0 ml-2 transition-colors" />
-                    </a>
-                  );
-                })}
-              </div>
-
-              {/* Portal Login Direct Link */}
-              <div className="p-4 rounded-xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs mt-2">
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-white">
+              <div className="p-6 rounded-2xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
                     Looking for the Management Portal?
                   </p>
-                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
                     Sign in with your campus credentials to access your active workspace.
                   </p>
                 </div>
                 <Link
                   to="/login"
-                  className="px-4 py-2 rounded-full bg-[#4285F4] hover:bg-[#1a73e8] text-white font-semibold text-xs shrink-0 transition-colors inline-flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-full bg-[#4285F4] hover:bg-[#1a73e8] text-white font-semibold text-xs shrink-0 transition-colors inline-flex items-center gap-1.5"
                 >
                   <span>Portal Login</span>
                   <ArrowRight className="w-3.5 h-3.5" />

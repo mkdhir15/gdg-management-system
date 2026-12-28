@@ -21,24 +21,26 @@ export const NewComplaintModal = ({ isOpen, onClose, onCreated }) => {
 
     setIsSubmitting(true);
     try {
-      const res = await complaintService.submitComplaint({
+      const payload = {
         subject: subject.trim(),
-        category,
-        targetRole,
         priority,
         description: description.trim(),
-        submittedBy: currentUser?.name || 'Student Member',
-        submittedByRole: role,
-      });
+      };
+      const res =
+        role === 'MENTEE'
+          ? await complaintService.submitMenteeIssue(payload)
+          : await complaintService.submitComplaint(payload);
 
-      if (res.success && onCreated) {
-        onCreated(res.complaint);
+      const createdRecord = res.issue || res.complaint;
+      if (res.success && createdRecord) {
+        if (onCreated) onCreated(createdRecord);
+        toast.success('Submitted successfully.');
+        onClose();
+        setSubject('');
+        setDescription('');
+      } else {
+        toast.error(res.error || 'Could not submit record.');
       }
-      toast.success('Grievance logged in registry successfully.');
-      onClose();
-      // Reset form
-      setSubject('');
-      setDescription('');
     } finally {
       setIsSubmitting(false);
     }

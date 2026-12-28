@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { MOCK_ROLES } from '../../services/mockData';
+import { ROLES } from '../../data/roles';
 import {
   LayoutDashboard,
   Users,
@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 
 const ROLE_NAV_CONFIG = {
-  [MOCK_ROLES.ADMIN]: [
+  [ROLES.ADMIN]: [
     { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
     { label: 'Leads', path: '/admin/leads', icon: UserCheck },
     { label: 'Mentors', path: '/admin/mentors', icon: GraduationCap },
@@ -35,9 +35,9 @@ const ROLE_NAV_CONFIG = {
     { label: 'Meetings', path: '/admin/meetings', icon: Video },
     { label: 'Events', path: '/admin/events', icon: Calendar },
     { label: 'Announcements', path: '/admin/announcements', icon: Megaphone },
-    { label: 'Complaints', path: '/admin/complaints', icon: AlertCircle, badge: '4' },
+    { label: 'Complaints', path: '/admin/complaints', icon: AlertCircle },
   ],
-  [MOCK_ROLES.LEAD]: [
+  [ROLES.LEAD]: [
     { label: 'Dashboard', path: '/lead/dashboard', icon: LayoutDashboard },
     { label: 'Mentors', path: '/lead/mentors', icon: GraduationCap },
     { label: 'Mentees', path: '/lead/mentees', icon: Sparkles },
@@ -47,25 +47,25 @@ const ROLE_NAV_CONFIG = {
     { label: 'Announcements', path: '/lead/announcements', icon: Megaphone },
     { label: 'Reports', path: '/lead/reports', icon: FileBarChart },
   ],
-  [MOCK_ROLES.MENTOR]: [
+  [ROLES.MENTOR]: [
     { label: 'Dashboard', path: '/mentor/dashboard', icon: LayoutDashboard },
     { label: 'My Mentees', path: '/mentor/mentees', icon: Sparkles },
     { label: 'Topics', path: '/mentor/topics', icon: BookOpen },
     { label: 'Tasks', path: '/mentor/tasks', icon: CheckSquare },
     { label: 'Projects', path: '/mentor/projects', icon: FolderGit2 },
     { label: 'Meetings', path: '/mentor/meetings', icon: Video },
-    { label: 'Submissions', path: '/mentor/submissions', icon: FileCheck2, badge: '3' },
+    { label: 'Submissions', path: '/mentor/submissions', icon: FileCheck2 },
     { label: 'Feedback', path: '/mentor/feedback', icon: MessageSquareQuote },
     { label: 'Complaints', path: '/mentor/complaints', icon: AlertCircle },
     { label: 'Events', path: '/mentor/events', icon: Calendar },
     { label: 'Announcements', path: '/mentor/announcements', icon: Megaphone },
   ],
-  [MOCK_ROLES.MENTEE]: [
+  [ROLES.MENTEE]: [
     { label: 'Dashboard', path: '/mentee/dashboard', icon: LayoutDashboard },
     { label: 'My Mentor', path: '/mentee/mentor', icon: GraduationCap },
     { label: 'Meetings', path: '/mentee/meetings', icon: Video },
     { label: 'My Topics', path: '/mentee/topics', icon: BookOpen },
-    { label: 'My Tasks', path: '/mentee/tasks', icon: CheckSquare, badge: '2' },
+    { label: 'My Tasks', path: '/mentee/tasks', icon: CheckSquare },
     { label: 'My Projects', path: '/mentee/projects', icon: FolderGit2 },
     { label: 'Submissions', path: '/mentee/submissions', icon: FileCheck2 },
     { label: 'Feedback', path: '/mentee/feedback', icon: MessageSquareQuote },
@@ -76,7 +76,7 @@ const ROLE_NAV_CONFIG = {
 
 export const Sidebar = ({ isOpen, onClose }) => {
   const { role, currentUser } = useAuth();
-  const navItems = ROLE_NAV_CONFIG[role] || ROLE_NAV_CONFIG[MOCK_ROLES.ADMIN];
+  const navItems = ROLE_NAV_CONFIG[role] || ROLE_NAV_CONFIG[ROLES.MENTEE];
 
   return (
     <>

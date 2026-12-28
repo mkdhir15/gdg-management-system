@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import gdgLogo from '../assets/gdgmmdu-logo.jpg';
-import { TwitterX, YouTube, Instagram, LinkedIn, Github } from '../components/common/Icons';
 import {
   Menu,
   X,
@@ -156,65 +155,6 @@ export const LandingLayout = ({ children }) => {
               >
                 Login
               </Link>
-            </div>
-          </div>
-
-          {/* Official Social Media Brand Channels Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-b border-zinc-800 pb-6">
-            <span className="text-xs font-semibold text-zinc-400">
-              Connect with Chapter Channels
-            </span>
-            <div className="flex items-center gap-3">
-              <a
-                href="https://x.com/gdsc_mmdu"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow GDG on Campus MMDU on X (formerly Twitter)"
-                className="p-2 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4]"
-                title="X (formerly Twitter)"
-              >
-                <TwitterX className="w-4 h-4" />
-              </a>
-              <a
-                href="https://instagram.com/gdg_on_campus_mmdu"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow GDG on Campus MMDU on Instagram"
-                className="p-2 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-[#E4405F] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4]"
-                title="Instagram"
-              >
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a
-                href="https://www.linkedin.com/company/79700754"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Connect with GDG on Campus MMDU on LinkedIn"
-                className="p-2 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-[#0A66C2] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4]"
-                title="LinkedIn"
-              >
-                <LinkedIn className="w-4 h-4" />
-              </a>
-              <a
-                href="https://www.youtube.com/@gdgmmdu"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Subscribe to GDG on Campus MMDU on YouTube"
-                className="p-2 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-[#FF0000] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4]"
-                title="YouTube"
-              >
-                <YouTube className="w-4 h-4" />
-              </a>
-              <a
-                href="https://github.com/Developer-Student-Clubs-MMDU"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Visit GDG on Campus MMDU GitHub Organization"
-                className="p-2 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4]"
-                title="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
             </div>
           </div>
 

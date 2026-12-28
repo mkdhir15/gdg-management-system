@@ -1,38 +1,52 @@
 import React, { useState, useEffect } from 'react';
 import { DashboardHeader } from '../../components/dashboard/DashboardHeader';
 import { UserCard } from '../../components/users/UserCard';
+import { Card } from '../../components/common/Card';
 import { useAuth } from '../../context/AuthContext';
 import { userService } from '../../services/api';
-import { GDG_MENTORS } from '../../data/gdgData';
 
 export const MentorMentees = () => {
   const { currentUser } = useAuth();
-  const mentor =
-    GDG_MENTORS.find(
-      (m) => m.id === currentUser?.id || m.name.toLowerCase() === currentUser?.name?.toLowerCase()
-    ) || GDG_MENTORS[0];
-
   const [mentees, setMentees] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
-      const data = await userService.getMentees({ mentorId: mentor.id });
-      setMentees(data);
+      setLoading(true);
+      const data = await userService.getMentees();
+      if (active) {
+        setMentees(data);
+        setLoading(false);
+      }
     };
     load();
-  }, [mentor.id]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="space-y-6">
       <DashboardHeader
-        title={`My Mentees (${mentor.name} • ${mentor.domain})`}
-        subtitle={`Students currently assigned to you for 1:1 technical guidance in the ${mentor.domain} Track.`}
+        title={`My Mentees (${currentUser?.name || 'Mentor'})`}
+        subtitle="Students assigned to you for 1:1 technical guidance."
       />
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {mentees.map((m) => (
-          <UserCard key={m.id} user={m} />
-        ))}
-      </div>
+      {loading ? (
+        <Card className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+          Loading assigned mentees...
+        </Card>
+      ) : mentees.length === 0 ? (
+        <Card className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+          No mentees assigned yet.
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {mentees.map((m) => (
+            <UserCard key={m.id} user={m} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -12,11 +12,10 @@ import {
   Settings,
   HelpCircle,
 } from 'lucide-react';
-import { MOCK_ROLES } from '../../data/gdgData';
 import { ProfileAvatar } from '../common/ProfileAvatar';
 
 export const UserMenu = () => {
-  const { currentUser, role, switchRole, logout } = useAuth();
+  const { currentUser, role, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
   const navigate = useNavigate();
@@ -30,19 +29,6 @@ export const UserMenu = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const handleRoleSwitch = (newRole) => {
-    switchRole(newRole);
-    setIsOpen(false);
-    // Navigate to role-specific dashboard
-    const roleRoutes = {
-      [MOCK_ROLES.ADMIN]: '/admin/dashboard',
-      [MOCK_ROLES.LEAD]: '/lead/dashboard',
-      [MOCK_ROLES.MENTOR]: '/mentor/dashboard',
-      [MOCK_ROLES.MENTEE]: '/mentee/dashboard',
-    };
-    navigate(roleRoutes[newRole] || '/admin/dashboard');
-  };
 
   const handleLogout = async () => {
     await logout();

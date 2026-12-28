@@ -3,26 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldAlert, ArrowLeft, Home, Lock } from 'lucide-react';
 import { Button } from '../../components/common/Button';
-import { MOCK_ROLES } from '../../data/gdgData';
+import { ROLE_DASHBOARD_ROUTES } from '../../data/roles';
 
-export const Unauthorized = ({ requiredRole = 'Higher Privilege' }) => {
+export const Unauthorized = () => {
   const navigate = useNavigate();
   const { role, currentUser } = useAuth();
 
-  const getDashboardRoute = () => {
-    switch (role) {
-      case MOCK_ROLES.ADMIN:
-        return '/admin/dashboard';
-      case MOCK_ROLES.LEAD:
-        return '/lead/dashboard';
-      case MOCK_ROLES.MENTOR:
-        return '/mentor/dashboard';
-      case MOCK_ROLES.MENTEE:
-        return '/mentee/dashboard';
-      default:
-        return '/login';
-    }
-  };
+  const getDashboardRoute = () => ROLE_DASHBOARD_ROUTES[role] || '/login';
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f19] flex items-center justify-center p-4">
@@ -46,7 +33,7 @@ export const Unauthorized = ({ requiredRole = 'Higher Privilege' }) => {
             <span>Frontend Role Policy</span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            Current Persona: <span className="font-semibold text-slate-700 dark:text-slate-300">{currentUser?.name} ({role})</span>. If you need elevated access, switch to an authorized persona via the login page or top bar switcher.
+            Signed in as <span className="font-semibold text-slate-700 dark:text-slate-300">{currentUser?.name || 'Guest'} ({role || 'Unauthenticated'})</span>.
           </p>
         </div>
 

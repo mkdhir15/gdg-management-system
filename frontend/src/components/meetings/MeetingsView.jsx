@@ -7,8 +7,7 @@ import { MeetingCard } from './MeetingCard';
 import { MeetingModal } from './MeetingModal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { meetingService } from '../../services/api';
-import { GDG_DOMAINS, GDG_MENTEES } from '../../data/gdgData';
+import { dashboardService, meetingService } from '../../services/api';
 import { isMeetingInPast } from '../../utils/meetUtils';
 import {
   Plus,
@@ -26,18 +25,10 @@ export const MeetingsView = () => {
   const isAdminOrLead = role === 'ADMIN' || role === 'LEAD';
   const canCreate = !isMentee;
 
-  // Active mentee details
-  const activeMentee = isMentee
-    ? GDG_MENTEES.find(
-        (m) =>
-          m.id === currentUser?.id ||
-          m.name.toLowerCase() === currentUser?.name?.toLowerCase()
-      ) || GDG_MENTEES.find((m) => m.name === 'Mohit') || GDG_MENTEES[0]
-    : null;
-
   const [meetings, setMeetings] = useState([]);
+  const [domains, setDomains] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('upcoming'); // 'upcoming' | 'past'
+  const [activeTab, setActiveTab] = useState('upcoming');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDomain, setSelectedDomain] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -47,17 +38,14 @@ export const MeetingsView = () => {
     let active = true;
     const fetchMeetings = async () => {
       try {
-        const filters = {
-          role,
-          domain: isMentee ? activeMentee?.domain : isMentor ? currentUser?.domain : selectedDomain,
-          menteeId: activeMentee?.id,
-          menteeName: activeMentee?.name,
-          mentorId: currentUser?.id,
-          mentorName: currentUser?.name,
-        };
-        const data = await meetingService.getMeetings(filters);
+        const filters = selectedDomain !== 'All' ? { domainId: selectedDomain } : {};
+        const [data, domainList] = await Promise.all([
+          meetingService.getMeetings(filters),
+          isAdminOrLead ? dashboardService.getDomains() : Promise.resolve([]),
+        ]);
         if (active) {
           setMeetings(data);
+          setDomains(domainList);
           setLoading(false);
         }
       } catch {
@@ -72,7 +60,7 @@ export const MeetingsView = () => {
     return () => {
       active = false;
     };
-  }, [role, currentUser, selectedDomain, activeMentee?.id, activeMentee?.domain, activeMentee?.name, isMentee, isMentor, toast]);
+  }, [role, selectedDomain, isAdminOrLead, toast]);
 
   const handleEdit = (meeting) => {
     setMeetingToEdit(meeting);
@@ -147,12 +135,12 @@ export const MeetingsView = () => {
       <DashboardHeader
         title={
           isMentee
-            ? `Google Meet Track Sessions • ${activeMentee?.name}`
+            ? `Google Meet Track Sessions • ${currentUser?.name || 'Mentee'}`
             : 'Google Meet Sessions & Track Syncs'
         }
         subtitle={
           isMentee
-            ? `Direct video syncs with your mentor ${activeMentee?.mentorName || ''} and campus track leads.`
+            ? 'Direct video syncs with your mentor and campus track leads.'
             : 'Create, manage, and distribute Google Meet video links for chapter mentoring sessions.'
         }
         actions={
@@ -242,8 +230,8 @@ export const MeetingsView = () => {
               className="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131b2a] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-600"
             >
               <option value="All">All Tracks</option>
-              {GDG_DOMAINS.map((d) => (
-                <option key={d.id} value={d.name}>
+              {domains.map((d) => (
+                <option key={d.id} value={d.id}>
                   {d.name}
                 </option>
               ))}

@@ -5,7 +5,7 @@ import { ProjectCard } from '../../components/projects/ProjectCard';
 import { EventCard } from '../../components/events/EventCard';
 import { AnnouncementCard } from '../../components/announcements/AnnouncementCard';
 import { DashboardMeetingsSection } from '../../components/meetings/DashboardMeetingsSection';
-import { Card, CardHeader, CardBody } from '../../components/common/Card';
+import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { QuickActions } from '../../components/dashboard/QuickActions';
@@ -13,14 +13,9 @@ import {
   GraduationCap,
   Sparkles,
   FolderGit2,
-  Calendar,
   FileBarChart,
   ArrowRight,
-  TrendingUp,
   Layers,
-  CheckCircle2,
-  Clock,
-  UserCheck,
   Code,
   Server,
   Smartphone,
@@ -32,51 +27,48 @@ import {
   projectService,
   eventService,
   announcementService,
-  taskService,
 } from '../../services/api';
-import { GDG_DOMAINS, GDG_MENTORS, GDG_MENTEES } from '../../data/gdgData';
 
 export const LeadDashboard = () => {
   const [stats, setStats] = useState(null);
-  const [domains, setDomains] = useState(GDG_DOMAINS);
+  const [domains, setDomains] = useState([]);
   const [projects, setProjects] = useState([]);
   const [events, setEvents] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
-  const [tasks, setTasks] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
-      const [s, d, p, e, a, t] = await Promise.all([
-        dashboardService.getOverviewStats('LEAD'),
+      const [s, d, p, e, a] = await Promise.all([
+        dashboardService.getOverviewStats(),
         dashboardService.getDomains(),
         projectService.getProjects(),
         eventService.getEvents(),
         announcementService.getAnnouncements(),
-        taskService.getTasks(),
       ]);
       setStats(s);
-      if (d?.length) setDomains(d);
+      setDomains(d);
       setProjects(p);
       setEvents(e);
       setAnnouncements(a);
-      setTasks(t);
     };
     fetchData();
   }, []);
 
   const domainIcons = {
-    'domain-web': Code,
-    'domain-backend': Server,
-    'domain-app': Smartphone,
-    'domain-aiml': Cpu,
+    'web-dev': Code,
+    'backend-dev': Server,
+    'app-dev': Smartphone,
+    'ai-ml': Cpu,
   };
 
   const domainBadges = {
-    'domain-web': 'blue',
-    'domain-backend': 'green',
-    'domain-app': 'yellow',
-    'domain-aiml': 'purple',
+    blue: 'blue',
+    green: 'green',
+    yellow: 'yellow',
+    purple: 'purple',
   };
+
+  const counts = stats?.counts || {};
 
   return (
     <div className="space-y-6">
@@ -93,46 +85,39 @@ export const LeadDashboard = () => {
         }
       />
 
-      {/* Role Quick Actions */}
       <QuickActions role="LEAD" />
 
-      {/* TOP STATISTICS (Dynamically calculated from centralized data) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Mentors"
-          value={stats?.totalMentors || GDG_MENTORS.length}
-          subtitle="4 engineering tracks covered"
+          value={counts.mentors ?? 0}
+          subtitle="Active engineering mentors"
           icon={GraduationCap}
           accent="blue"
         />
         <StatCard
           title="Total Mentees"
-          value={stats?.totalMentees || GDG_MENTEES.length}
-          subtitle="Across B.Tech CSE &amp; IT"
+          value={counts.mentees ?? 0}
+          subtitle="Active student cohort"
           icon={Sparkles}
           accent="green"
-          trend="+11 Active Cohort"
-          trendType="up"
         />
         <StatCard
           title="Mentoring Domains"
-          value={stats?.totalDomains || GDG_DOMAINS.length}
-          subtitle="Web, Backend, App, AI &amp; ML"
+          value={counts.domains ?? domains.length}
+          subtitle="Active chapter tracks"
           icon={Layers}
           accent="yellow"
         />
         <StatCard
           title="Active Projects"
-          value={stats?.totalProjects || projects.length}
+          value={counts.projects ?? projects.length}
           subtitle="Campus impact solutions"
           icon={FolderGit2}
           accent="purple"
         />
       </div>
 
-      {/* ================================================================ */}
-      {/* ⭐ MAIN MENTORING OVERVIEW (Lead's Primary Mission Control)       */}
-      {/* ================================================================ */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div>
@@ -141,96 +126,60 @@ export const LeadDashboard = () => {
               Mentoring Program Overview
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Active mentor allocations and student progress across all 4 GDG engineering domains.
+              Active mentor and mentee counts across chapter engineering domains.
             </p>
           </div>
           <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
             Total:{' '}
-            <span className="text-blue-600 dark:text-blue-400">{GDG_MENTORS.length} Mentors</span> •{' '}
-            <span className="text-emerald-600 dark:text-emerald-400">{GDG_MENTEES.length} Mentees</span> •{' '}
-            <span className="text-purple-600 dark:text-purple-400">4 Domains</span>
+            <span className="text-blue-600 dark:text-blue-400">{counts.mentors ?? 0} Mentors</span> •{' '}
+            <span className="text-emerald-600 dark:text-emerald-400">{counts.mentees ?? 0} Mentees</span> •{' '}
+            <span className="text-purple-600 dark:text-purple-400">{counts.domains ?? domains.length} Domains</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {domains.map((domain) => {
-            const Icon = domainIcons[domain.id] || Layers;
-            const badgeVariant = domainBadges[domain.id] || 'blue';
+        {domains.length === 0 ? (
+          <Card className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800">
+            No mentoring domains configured yet.
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {domains.map((domain) => {
+              const Icon = domainIcons[domain.slug] || Layers;
+              const badgeVariant = domainBadges[domain.color] || 'blue';
 
-            return (
-              <Card key={domain.id} className="p-5 border-slate-200 dark:border-slate-800">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-800 dark:text-slate-200 shrink-0">
-                      <Icon className="w-5 h-5" />
+              return (
+                <Card key={domain.id} className="p-5 border-slate-200 dark:border-slate-800">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-800 dark:text-slate-200 shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                          {domain.name}
+                        </h3>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {domain.mentorCount} Mentor{domain.mentorCount === 1 ? '' : 's'} •{' '}
+                          {domain.menteeCount} Mentee{domain.menteeCount === 1 ? '' : 's'}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                        {domain.name}
-                      </h3>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {domain.mentorNames.length} Mentor{domain.mentorNames.length > 1 ? 's' : ''} •{' '}
-                        {domain.menteeNames.length} Mentees
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={badgeVariant}>
-                    {domain.progress}% Sprint Velocity
-                  </Badge>
-                </div>
-
-                <p className="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
-                  {domain.description}
-                </p>
-
-                {/* Mentor -> Mentees Relationship Tree */}
-                <div className="mt-4 p-3 bg-slate-50 dark:bg-[#0b0f17] rounded-xl border border-slate-100 dark:border-slate-800/80 space-y-2">
-                  <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    <span>Mentor{domain.mentorNames.length > 1 ? 's' : ''}:</span>
-                    <span className="text-slate-900 dark:text-white font-bold">
-                      {domain.mentorNames.join(', ')}
-                    </span>
+                    <Badge variant={badgeVariant}>Active Track</Badge>
                   </div>
 
-                  <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                    <span>Mentees:</span>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {domain.menteeNames.map((name) => (
-                        <span
-                          key={name}
-                          className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200"
-                        >
-                          {name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Progress Bar */}
-                <div className="mt-3">
-                  <div className="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
-                    <span>{domain.milestone}</span>
-                    <span>{domain.progress}%</span>
-                  </div>
-                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                    <div
-                      className="bg-blue-600 dark:bg-blue-500 h-full rounded-full transition-all duration-500"
-                      style={{ width: `${domain.progress}%` }}
-                    />
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+                  {domain.description && (
+                    <p className="mt-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                      {domain.description}
+                    </p>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {/* LEAD ACTIVITY & PROGRAM TELEMETRY */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Track Sprints & Projects */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -238,7 +187,7 @@ export const LeadDashboard = () => {
                 Active Chapter Projects
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Milestone projects currently built across the 4 tracks.
+                Milestone projects tracked in the database.
               </p>
             </div>
             <Link
@@ -249,76 +198,36 @@ export const LeadDashboard = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </div>
+          {projects.length === 0 ? (
+            <Card className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800">
+              No active projects recorded yet.
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {projects.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Lead Activity Stream / Upcoming Deadlines */}
         <div className="space-y-4">
-          <Card className="p-4 border-slate-200 dark:border-slate-800">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-              <Clock className="w-3.5 h-3.5 text-amber-500" />
-              Upcoming Sprint Deadlines
-            </h3>
-            <div className="space-y-3">
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
-                <div className="font-semibold text-slate-800 dark:text-slate-200">
-                  Phase 2 Code Review Submissions
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Web, Backend, App &amp; AI Tracks • Due Oct 18, 2026
-                </div>
-                <div className="mt-1 flex items-center gap-1.5 text-[10px] text-amber-600 dark:text-amber-400 font-medium">
-                  <Clock className="w-3 h-3" /> 14 days remaining
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
-                <div className="font-semibold text-slate-800 dark:text-slate-200">
-                  Google Cloud Study Jams Milestone 1
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  11 Mentees Enrolled • Vertex AI Badges
-                </div>
-                <div className="mt-1 flex items-center gap-1.5 text-[10px] text-blue-600 dark:text-blue-400 font-medium">
-                  <CheckCircle2 className="w-3 h-3" /> Qwiklabs credits active
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
-                <div className="font-semibold text-slate-800 dark:text-slate-200">
-                  DevFest Mullana 2026 Demo Shortlist
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Faculty Advisor review of all 4 track repos
-                </div>
-                <div className="mt-1 flex items-center gap-1.5 text-[10px] text-purple-600 dark:text-purple-400 font-medium">
-                  <Sparkles className="w-3 h-3" /> Nov 14, 2026
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          {/* Quick Mentoring Roster Link */}
           <Card className="p-4 border-slate-200 dark:border-slate-800">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
               Mentoring Roster Quick Access
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-              Inspect all 6 mentors or 11 mentees directory profiles.
+              Inspect active mentors ({counts.mentors ?? 0}) or mentees ({counts.mentees ?? 0}).
             </p>
             <div className="flex gap-2">
               <Link to="/lead/mentors" className="flex-1">
                 <Button size="sm" variant="outline" className="w-full text-xs">
-                  View 6 Mentors
+                  View Mentors
                 </Button>
               </Link>
               <Link to="/lead/mentees" className="flex-1">
                 <Button size="sm" variant="outline" className="w-full text-xs">
-                  View 11 Mentees
+                  View Mentees
                 </Button>
               </Link>
             </div>
@@ -326,10 +235,8 @@ export const LeadDashboard = () => {
         </div>
       </div>
 
-      {/* Chapter Mentoring & Google Meet Syncs */}
       <DashboardMeetingsSection />
 
-      {/* Events & Announcements Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
           <div className="flex items-center justify-between mb-3">
@@ -343,11 +250,17 @@ export const LeadDashboard = () => {
               Manage Events →
             </Link>
           </div>
-          <div className="space-y-4">
-            {events.slice(0, 2).map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </div>
+          {events.length === 0 ? (
+            <Card className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800">
+              No events scheduled yet.
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {events.slice(0, 2).map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          )}
         </div>
 
         <div>
@@ -362,11 +275,17 @@ export const LeadDashboard = () => {
               Post Notice →
             </Link>
           </div>
-          <div className="space-y-4">
-            {announcements.slice(0, 2).map((ann) => (
-              <AnnouncementCard key={ann.id} announcement={ann} />
-            ))}
-          </div>
+          {announcements.length === 0 ? (
+            <Card className="p-6 text-center text-xs text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800">
+              No announcements posted yet.
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {announcements.slice(0, 2).map((ann) => (
+                <AnnouncementCard key={ann.id} announcement={ann} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

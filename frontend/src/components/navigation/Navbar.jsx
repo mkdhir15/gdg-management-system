@@ -1,22 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { Link } from 'react-router-dom';
 import { UserMenu } from './UserMenu';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { GlobalSearch } from './GlobalSearch';
-import { NotificationCenter } from './NotificationCenter';
+import { NotificationBell } from './NotificationBell';
 import {
   Menu,
   Search,
   Command,
 } from 'lucide-react';
 import gdgLogo from '../../assets/gdgmmdu-logo.jpg';
-import { MOCK_ROLES } from '../../data/gdgData';
 
 export const Navbar = ({ onToggleSidebar }) => {
-  const { role, switchRole } = useAuth();
   const [searchOpen, setSearchOpen] = useState(false);
-  const navigate = useNavigate();
 
   // Keyboard shortcut Ctrl+K or Cmd+K to launch global search
   useEffect(() => {
@@ -29,17 +25,6 @@ export const Navbar = ({ onToggleSidebar }) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  const handleQuickSwitch = (newRole) => {
-    switchRole(newRole);
-    const roleRoutes = {
-      [MOCK_ROLES.ADMIN]: '/admin/dashboard',
-      [MOCK_ROLES.LEAD]: '/lead/dashboard',
-      [MOCK_ROLES.MENTOR]: '/mentor/dashboard',
-      [MOCK_ROLES.MENTEE]: '/mentee/dashboard',
-    };
-    navigate(roleRoutes[newRole] || '/admin/dashboard');
-  };
 
   return (
     <>
@@ -100,8 +85,8 @@ export const Navbar = ({ onToggleSidebar }) => {
             {/* Theme Toggle Button */}
             <ThemeToggle />
 
-            {/* Notification Center Popover */}
-            <NotificationCenter />
+            {/* Real-Time Notification Bell */}
+            <NotificationBell />
 
             <div className="h-6 w-px bg-slate-200 dark:border-slate-800 hidden sm:block" />
 

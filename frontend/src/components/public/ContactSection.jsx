@@ -1,65 +1,39 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { PillBadge } from '../common/PillBadge';
 import { Button } from '../common/Button';
 import { Link } from 'react-router-dom';
-import { GDG_MENTORS } from '../../data/gdgData';
-import { TwitterX, YouTube, Instagram, LinkedIn, Github } from '../common/Icons';
+import { dashboardService } from '../../services/api';
 import { MapPin, Mail, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export const ContactSection = () => {
-  // Core leadership directory
+  const [domains, setDomains] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    dashboardService.getDomains().then((data) => {
+      if (active) setDomains(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const teamMembers = [
     {
       name: 'Faculty Advisor',
       role: 'Chapter Patron & Faculty Lead',
       domain: 'MMDU Department of CSE',
-      linkedin: 'https://linkedin.com/school/maharishi-markandeshwar-university-mullana',
     },
     {
       name: 'Campus Lead',
       role: 'GDGoC Chapter Organizer',
       domain: 'Core Leadership',
-      linkedin: 'https://www.linkedin.com/company/79700754',
     },
-    ...GDG_MENTORS.map((m) => ({
-      name: m.name,
-      role: `Domain Mentor • ${m.domain}`,
-      domain: m.domain,
-      linkedin: 'https://www.linkedin.com/company/79700754',
+    ...domains.map((d) => ({
+      name: d.name,
+      role: `${d.mentorCount || 0} Mentors • ${d.menteeCount || 0} Mentees`,
+      domain: d.name,
     })),
-  ];
-
-  const socialLinks = [
-    {
-      name: 'X (formerly Twitter)',
-      url: 'https://x.com/gdsc_mmdu',
-      handle: '@gdsc_mmdu',
-      icon: TwitterX,
-    },
-    {
-      name: 'Instagram',
-      url: 'https://instagram.com/gdg_on_campus_mmdu',
-      handle: '@gdg_on_campus_mmdu',
-      icon: Instagram,
-    },
-    {
-      name: 'LinkedIn',
-      url: 'https://www.linkedin.com/company/79700754',
-      handle: 'GDG on Campus MMDU',
-      icon: LinkedIn,
-    },
-    {
-      name: 'YouTube',
-      url: 'https://www.youtube.com/@gdgmmdu',
-      handle: '@gdgmmdu',
-      icon: YouTube,
-    },
-    {
-      name: 'GitHub',
-      url: 'https://github.com/Developer-Student-Clubs-MMDU',
-      handle: 'Developer-Student-Clubs-MMDU',
-      icon: Github,
-    },
   ];
 
   return (
@@ -91,15 +65,6 @@ export const ContactSection = () => {
                     <span className="font-bold text-sm text-slate-900 dark:text-zinc-100">
                       {member.name}
                     </span>
-                    <a
-                      href={member.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${member.name} LinkedIn Profile`}
-                      className="text-slate-400 hover:text-[#1A73E8] dark:hover:text-blue-400"
-                    >
-                      <LinkedIn className="w-3.5 h-3.5" />
-                    </a>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 font-medium leading-snug">
                     {member.role}
@@ -143,25 +108,6 @@ export const ContactSection = () => {
                     dscmmdu@gmail.com
                   </a>
                 </div>
-              </div>
-
-              {/* Social Channels Row */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                {socialLinks.map((s) => {
-                  const Icon = s.icon;
-                  return (
-                    <a
-                      key={s.name}
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#181C1F] text-slate-700 dark:text-zinc-300 hover:border-[#1A73E8] text-xs transition-colors"
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span className="font-medium text-[11px]">{s.handle}</span>
-                    </a>
-                  );
-                })}
               </div>
             </div>
 

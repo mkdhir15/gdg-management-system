@@ -7,7 +7,6 @@ import { GoogleMeet } from '../common/Icons';
 import { MeetingModal } from './MeetingModal';
 import { useAuth } from '../../context/AuthContext';
 import { meetingService } from '../../services/api';
-import { GDG_MENTEES } from '../../data/gdgData';
 import { formatMeetingDateTime, isMeetingInPast } from '../../utils/meetUtils';
 import {
   Video,
@@ -20,19 +19,10 @@ import {
 } from 'lucide-react';
 
 export const DashboardMeetingsSection = () => {
-  const { currentUser, role } = useAuth();
+  const { role } = useAuth();
 
   const isMentee = role === 'MENTEE';
-  const isMentor = role === 'MENTOR';
   const canCreate = !isMentee;
-
-  const activeMentee = isMentee
-    ? GDG_MENTEES.find(
-        (m) =>
-          m.id === currentUser?.id ||
-          m.name.toLowerCase() === currentUser?.name?.toLowerCase()
-      ) || GDG_MENTEES.find((m) => m.name === 'Mohit') || GDG_MENTEES[0]
-    : null;
 
   const [meetings, setMeetings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,16 +32,7 @@ export const DashboardMeetingsSection = () => {
     let active = true;
     const fetchUpcoming = async () => {
       try {
-        const filters = {
-          role,
-          domain: isMentee ? activeMentee?.domain : isMentor ? currentUser?.domain : undefined,
-          menteeId: activeMentee?.id,
-          menteeName: activeMentee?.name,
-          mentorId: currentUser?.id,
-          mentorName: currentUser?.name,
-          status: 'Scheduled',
-        };
-        const data = await meetingService.getMeetings(filters);
+        const data = await meetingService.getMeetings({ status: 'SCHEDULED' });
         if (active) {
           const upcoming = data.filter((m) => !isMeetingInPast(m.date));
           setMeetings(upcoming.slice(0, 3));
@@ -68,7 +49,7 @@ export const DashboardMeetingsSection = () => {
     return () => {
       active = false;
     };
-  }, [role, currentUser, activeMentee?.id, activeMentee?.domain, activeMentee?.name, isMentee, isMentor]);
+  }, [role]);
 
   const handleSaved = (newMeeting) => {
     setMeetings((prev) => [newMeeting, ...prev]);

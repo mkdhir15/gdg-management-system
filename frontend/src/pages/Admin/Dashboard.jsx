@@ -39,7 +39,6 @@ import {
   announcementService,
   complaintService,
 } from '../../services/api';
-import { GDG_MENTORS, GDG_MENTEES, GDG_DOMAINS, GDG_PROJECTS } from '../../data/gdgData';
 
 export const AdminDashboard = () => {
   const { toast } = useToast();
@@ -74,19 +73,32 @@ export const AdminDashboard = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const [s, p, e, a, c, m] = await Promise.all([
+      const [s, p, e, a, mentorCmps, menteeIssues, m] = await Promise.all([
         dashboardService.getOverviewStats('ADMIN'),
         projectService.getProjects(),
         eventService.getEvents(),
         announcementService.getAnnouncements(),
         complaintService.getComplaints(),
+        complaintService.getMenteeIssues(),
         dashboardService.getActivePortalMembers(),
       ]);
       setStats(s);
       setProjects(p);
       setEvents(e);
       setAnnouncements(a);
-      setComplaints(c);
+      const taggedComplaints = mentorCmps.map((item) => ({
+        ...item,
+        submittedByRole: 'MENTOR',
+        roleLabel: 'Mentor',
+        issueType: 'complaint',
+      }));
+      const taggedIssues = menteeIssues.map((item) => ({
+        ...item,
+        submittedByRole: 'MENTEE',
+        roleLabel: 'Mentee',
+        issueType: 'mentee_issue',
+      }));
+      setComplaints([...taggedComplaints, ...taggedIssues]);
       setActiveMembers(m);
     };
     fetchData();
@@ -115,17 +127,24 @@ export const AdminDashboard = () => {
   const menteeIssuesCount = complaints.filter((c) => c.status !== 'Resolved' && (c.submittedByRole === 'MENTEE' || c.roleLabel === 'Mentee')).length;
   const resolvedCount = complaints.filter((c) => c.status === 'Resolved').length;
 
-  // ACTION 1: Mark complaint as resolved
-  const handleResolveComplaint = async (complaintId, personName) => {
-    await complaintService.resolveComplaint(complaintId);
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id === complaintId
-          ? { ...c, status: 'Resolved', resolutionNotes: 'Resolved by Faculty Advisor intervention' }
-          : c
-      )
-    );
-    toast.success(`Complaint from ${personName} marked as resolved.`);
+  // ACTION 1: Mark complaint or mentee issue as resolved
+  const handleResolveComplaint = async (item) => {
+    const res =
+      item.issueType === 'mentee_issue'
+        ? await complaintService.resolveMenteeIssue(item.id, 'Resolved by Admin')
+        : await complaintService.resolveComplaint(item.id, 'Resolved by Admin');
+    if (res.success) {
+      setComplaints((prev) =>
+        prev.map((c) =>
+          c.id === item.id && c.issueType === item.issueType
+            ? { ...c, status: 'Resolved', resolutionNotes: 'Resolved by Admin' }
+            : c
+        )
+      );
+      toast.success(`Item from ${item.submittedBy} marked as resolved.`);
+    } else {
+      toast.error(res.error || 'Could not resolve item.');
+    }
   };
 
   // ACTION 2: Arrange Meeting
@@ -193,43 +212,35 @@ export const AdminDashboard = () => {
       {/* Role Quick Actions */}
       <QuickActions role="ADMIN" />
 
-      {/* 4 Primary System Metric Cards (Simplified, actual club management data) */}
+      {/* 4 Primary System Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Faculty & Mentors"
-          value={stats?.totalMentors || GDG_MENTORS.length}
-          subtitle="4 tracks with assigned leads"
+          value={stats?.counts?.mentors ?? 0}
+          subtitle="Active mentors in directory"
           icon={GraduationCap}
           accent="blue"
-          trend="6 Mentors active"
-          trendType="neutral"
         />
         <StatCard
           title="Total Student Mentees"
-          value={stats?.totalMentees || GDG_MENTEES.length}
-          subtitle="100% paired with mentors"
+          value={stats?.counts?.mentees ?? 0}
+          subtitle="Active student mentees"
           icon={Sparkles}
           accent="green"
-          trend="11 Mentees enrolled"
-          trendType="neutral"
         />
         <StatCard
           title="Mentoring Domains"
-          value={stats?.totalDomains || GDG_DOMAINS.length}
-          subtitle="Web, Backend, App, AI &amp; ML"
+          value={stats?.counts?.domains ?? 0}
+          subtitle="Active chapter tracks"
           icon={Layers}
           accent="yellow"
-          trend="4 Active Tracks"
-          trendType="neutral"
         />
         <StatCard
           title="Active Projects"
-          value={stats?.totalProjects || GDG_PROJECTS.length}
+          value={stats?.counts?.projects ?? projects.length}
           subtitle="Campus engineering solutions"
           icon={FolderGit2}
           accent="purple"
-          trend="4 Sprint Projects"
-          trendType="neutral"
         />
       </div>
 
@@ -444,7 +455,7 @@ export const AdminDashboard = () => {
                             variant="secondary"
                             size="xs"
                             icon={Check}
-                            onClick={() => handleResolveComplaint(item.id, item.submittedBy)}
+                            onClick={() => handleResolveComplaint(item)}
                           >
                             Mark as Resolved
                           </Button>

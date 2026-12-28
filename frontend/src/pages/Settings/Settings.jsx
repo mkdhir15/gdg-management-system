@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useToast } from '../../context/ToastContext';
@@ -34,15 +34,10 @@ export const Settings = () => {
 
   // Mentee / User Profile Photo Upload State
   const fileInputRef = useRef(null);
-  const [previewImage, setPreviewImage] = useState(
-    currentUser?.profileImage || currentUser?.avatar || null
-  );
+  const [customPreview, setCustomPreview] = useState(null);
+  const previewImage = customPreview ?? (currentUser?.profileImage || currentUser?.avatar || null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isPhotoSaving, setIsPhotoSaving] = useState(false);
-
-  useEffect(() => {
-    setPreviewImage(currentUser?.profileImage || currentUser?.avatar || null);
-  }, [currentUser]);
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
@@ -54,7 +49,7 @@ export const Settings = () => {
       setSelectedFile(file);
       const reader = new FileReader();
       reader.onload = () => {
-        setPreviewImage(reader.result);
+        setCustomPreview(reader.result);
       };
       reader.readAsDataURL(file);
     }
@@ -69,6 +64,7 @@ export const Settings = () => {
       }
       setIsPhotoSaving(false);
       setSelectedFile(null);
+      setCustomPreview(null);
       toast.success(
         'Profile photo updated in session! Ready for Django multipart upload endpoint (POST /api/users/profile-image/).'
       );
@@ -76,7 +72,7 @@ export const Settings = () => {
   };
 
   const handleRemovePhoto = () => {
-    setPreviewImage(null);
+    setCustomPreview('');
     setSelectedFile(null);
     if (updateProfileImage) {
       updateProfileImage(null);
@@ -120,7 +116,7 @@ export const Settings = () => {
                   editable={true}
                   onImageSelected={(file, previewUrl) => {
                     setSelectedFile(file);
-                    setPreviewImage(previewUrl);
+                    setCustomPreview(previewUrl);
                   }}
                   className="mx-auto ring-4 ring-slate-100 dark:ring-slate-800"
                 />
@@ -153,7 +149,7 @@ export const Settings = () => {
                       type="button"
                       onClick={() => {
                         setSelectedFile(null);
-                        setPreviewImage(currentUser?.profileImage || currentUser?.avatar || null);
+                        setCustomPreview(null);
                       }}
                       className="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     >

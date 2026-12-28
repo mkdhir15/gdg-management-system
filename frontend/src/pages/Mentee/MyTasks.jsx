@@ -6,17 +6,12 @@ import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { taskService } from '../../services/api';
-import { GDG_MENTEES } from '../../data/gdgData';
-import { UploadCloud, CheckCircle2, CheckSquare, Search } from 'lucide-react';
+import { submissionService, taskService } from '../../services/api';
+import { UploadCloud, CheckSquare, Search } from 'lucide-react';
 
 export const MenteeTasks = () => {
   const { currentUser } = useAuth();
   const { toast } = useToast();
-  const mentee =
-    GDG_MENTEES.find(
-      (m) => m.id === currentUser?.id || m.name.toLowerCase() === currentUser?.name?.toLowerCase()
-    ) || GDG_MENTEES.find((m) => m.name === 'Mohit') || GDG_MENTEES[0];
 
   const [tasks, setTasks] = useState([]);
   const [filterStatus, setFilterStatus] = useState('ALL');
@@ -27,37 +22,46 @@ export const MenteeTasks = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
-      const data = await taskService.getTasks({
-        assignedToId: mentee.id,
-        assignedToName: mentee.name,
-      });
-      setTasks(data);
+      const data = await taskService.getTasks();
+      if (active) setTasks(data);
     };
     load();
-  }, [mentee.id, mentee.name]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const handleSubmitWork = (e) => {
+  const handleSubmitWork = async (e) => {
     e.preventDefault();
     if (!activeTask) return;
     if (!repoUrl.trim() || !repoUrl.startsWith('http')) {
-      toast.error('Please provide a valid GitHub pull request URL (starts with http).');
+      toast.error('Please provide a valid URL starting with http or https.');
       return;
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setTasks((prev) =>
-        prev.map((t) =>
-          t.id === activeTask.id ? { ...t, status: 'Submitted' } : t
-        )
-      );
-      toast.success(`Task "${activeTask.title}" submitted to mentor for code review!`);
+    try {
+      const res = await submissionService.createSubmission({
+        task_id: activeTask.id,
+        link: repoUrl.trim(),
+        note: notes.trim(),
+      });
+      if (res.success) {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === activeTask.id ? { ...t, status: 'Submitted' } : t))
+        );
+        toast.success(`Task "${activeTask.title}" submitted for review!`);
+        setActiveTask(null);
+        setRepoUrl('');
+        setNotes('');
+      } else {
+        toast.error(res.error || 'Failed to submit task.');
+      }
+    } finally {
       setIsSubmitting(false);
-      setActiveTask(null);
-      setRepoUrl('');
-      setNotes('');
-    }, 400);
+    }
   };
 
   const filteredTasks = tasks.filter((t) => {
@@ -75,11 +79,10 @@ export const MenteeTasks = () => {
   return (
     <div className="space-y-6">
       <DashboardHeader
-        title={`My Sprint Tasks • ${mentee.name}`}
-        subtitle={`Track deliverables and submit GitHub pull requests for mentor review in ${mentee.domain}.`}
+        title={`My Sprint Tasks • ${currentUser?.name || 'Mentee'}`}
+        subtitle="Track deliverables and submit pull request links for mentor review."
       />
 
-      {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#111827] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 transition-colors">
         <div className="relative flex-1 max-w-sm">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -93,7 +96,7 @@ export const MenteeTasks = () => {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          {['ALL', 'In Progress', 'Submitted', 'Approved'].map((status) => (
+          {['ALL', 'Not Started', 'In Progress', 'Submitted', 'Approved'].map((status) => (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
@@ -109,7 +112,6 @@ export const MenteeTasks = () => {
         </div>
       </div>
 
-      {/* Task Grid or Empty State */}
       {filteredTasks.length === 0 ? (
         <EmptyState
           icon={CheckSquare}
@@ -117,7 +119,7 @@ export const MenteeTasks = () => {
           description={
             search || filterStatus !== 'ALL'
               ? 'No deliverables match your search criteria.'
-              : 'You have no active tasks assigned in this sprint.'
+              : 'You have no active tasks assigned yet.'
           }
         />
       ) : (
@@ -133,7 +135,7 @@ export const MenteeTasks = () => {
                   icon={UploadCloud}
                   onClick={() => setActiveTask(task)}
                 >
-                  {task.status === 'Submitted' ? 'Update Submission' : 'Submit Pull Request'}
+                  {task.status === 'Submitted' ? 'Submit Update' : 'Submit Pull Request'}
                 </Button>
               )}
             </div>
@@ -141,23 +143,22 @@ export const MenteeTasks = () => {
         </div>
       )}
 
-      {/* Submit Work Modal */}
       {activeTask && (
         <Modal
           isOpen={!!activeTask}
           onClose={() => setActiveTask(null)}
           title={`Submit Work: ${activeTask.title}`}
-          subtitle={`Deliverable for mentor review in ${mentee.domain}`}
+          subtitle="Provide your repository or live URL for mentor review"
         >
           <form onSubmit={handleSubmitWork} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                GitHub Pull Request / Branch URL <span className="text-rose-500">*</span>
+                GitHub Pull Request / Live URL <span className="text-rose-500">*</span>
               </label>
               <input
                 type="url"
                 required
-                placeholder="https://github.com/gdg-mmdu/.../pull/1"
+                placeholder="https://github.com/..."
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-600 dark:bg-[#0b0f17] dark:text-white"
@@ -166,11 +167,11 @@ export const MenteeTasks = () => {
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Implementation Notes &amp; Test Summary
+                Implementation Notes
               </label>
               <textarea
                 rows={3}
-                placeholder="Explain what changes were made, how to test them, and any questions for your mentor..."
+                placeholder="Explain what changes were made and how to test them..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-600 dark:bg-[#0b0f17] dark:text-white"
